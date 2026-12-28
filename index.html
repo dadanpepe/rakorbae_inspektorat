@@ -170,7 +170,7 @@
             <div class="w-full bg-slate-900/90 backdrop-blur-md rounded-2xl py-2 sm:py-2.5 px-3 sm:px-4 shadow-lg border border-slate-700/60 flex items-center justify-around text-slate-200 text-[9.5px] sm:text-[10px] font-bold tracking-wide">
                 <div class="flex items-center space-x-1.5 sm:space-x-2"><i class="fa-solid fa-building-columns text-sky-400 text-xs"></i><span>KOTA DEPOK</span></div>
                 <div class="h-4 w-px bg-slate-700"></div>
-                <div class="flex items-center space-x-1.5 sm:space-x-2"><i class="fa-solid fa-building text-emerald-400 text-xs"></i><span>KECAMATAN CINERE</span></div>
+                <div class="flex items-center space-x-1.5 sm:space-x-2"><i class="fa-solid fa-building text-emerald-400 text-xs"></i><span>INSPEKTORAT</span></div>
             </div>
             <p class="text-[10px] font-semibold text-white/80 tracking-wide mt-2 drop-shadow text-center">&copy; 2026 @DANPE</p>
         </div>
@@ -373,7 +373,7 @@
 
     <!-- Apps Script URL & Konfigurasi Google Drive -->
     <script>
-        const APPS_SCRIPT_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbzOWS3eEWCc9jgN_B2ig1WOtVPZb5CqcwoECCG7iUIHiagL-9ulpZSy0ELUiLbde8Nb/exec';
+        const APPS_SCRIPT_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbz6JJbYw9JNPuv5pcP8isB0MQIolKFfsejTfaqQJVOEBbebM2_PxWlfJFQ-IEcoIdSOqA/exec';
         const GOOGLE_DRIVE_FOLDER_ID = '1vSPkrPKQh3goEhPEYxYZaQp86lAE-033';
         const GOOGLE_DRIVE_FOLDER_NAME = 'RaKorBae_Storage_2026';
         const GOOGLE_DRIVE_FOLDER_URL = 'https://drive.google.com/drive/folders/1vSPkrPKQh3goEhPEYxYZaQp86lAE-033?ths=true';
@@ -650,7 +650,7 @@
                     <div><label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">Kontak Person</label><input type="text" id="f-kontak" placeholder="081234567890" class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl font-semibold"></div>
                 </div>
                 <input type="hidden" id="f-pejabat" value="Camat">
-                <div><label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">Leading Sector / Penyelenggara</label><input type="text" id="f-sector" placeholder="KECAMATAN CINERE" class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl font-semibold"></div>
+                <div><label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">Leading Sector / Penyelenggara</label><input type="text" id="f-sector" placeholder="INSPEKTORAT" class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl font-semibold"></div>
                 <div><label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">Unggah Dokumen PDF/JPG (Sinkron ke Drive RaKorBae_Storage_2026)</label><input type="file" id="f-pdf" accept="application/pdf,image/jpeg,image/jpg" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs"></div>
                 <div class="pt-3 flex space-x-2.5">
                     <button type="button" onclick="closeFormModal()" class="flex-1 py-3 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-bold rounded-xl text-xs">Batal</button>
@@ -2142,7 +2142,7 @@
                 const makeCell = (val, styleId = 'Data') => `<Cell ss:StyleID="${styleId}"><Data ss:Type="${typeof val === 'number' ? 'Number' : 'String'}">${esc(val)}</Data></Cell>`;
                 const headerCells = headers.map(h => makeCell(h, 'Header')).join('');
                 const bodyXml = dataRows.map(r => `<Row>${r.map((cell, ci) => makeCell(cell, (ci === 0 || ci === 1 || ci === 2 || ci === colCount - 1) ? 'DataCenter' : 'Data')).join('')}</Row>`).join('');
-                return `<Worksheet ss:Name="${esc(title.name)}"><Table><Row ss:Height="20"><Cell ss:MergeAcross="${colCount - 1}" ss:StyleID="Title"><Data ss:Type="String">PEMERINTAH KOTA DEPOK - KECAMATAN CINERE</Data></Cell></Row><Row ss:Height="18"><Cell ss:MergeAcross="${colCount - 1}" ss:StyleID="SubTitle"><Data ss:Type="String">${esc(title.heading)}</Data></Cell></Row><Row ss:Height="10"></Row><Row ss:Height="24">${headerCells}</Row>${bodyXml}</Table></Worksheet>`;
+                return `<Worksheet ss:Name="${esc(title.name)}"><Table><Row ss:Height="20"><Cell ss:MergeAcross="${colCount - 1}" ss:StyleID="Title"><Data ss:Type="String">PEMERINTAH KOTA DEPOK - INSPEKTORAT</Data></Cell></Row><Row ss:Height="18"><Cell ss:MergeAcross="${colCount - 1}" ss:StyleID="SubTitle"><Data ss:Type="String">${esc(title.heading)}</Data></Cell></Row><Row ss:Height="10"></Row><Row ss:Height="24">${headerCells}</Row>${bodyXml}</Table></Worksheet>`;
             };
             const items = (window.agendas || []).map((a) => {
                 const ai = aiClassifyItem(a);
