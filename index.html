@@ -1053,6 +1053,19 @@
         window.bawahanDisposisi = [];
         window.agendas = [];
 
+        const KETERANGAN_PEJABAT_FILTER_LIST = [
+            'Inspektur',
+            'Sekretaris',
+            'Inspektur Pembantu 1',
+            'Inspektur Pembantu 2',
+            'Inspektur Pembantu 3',
+            'Inspektur Pembantu 4',
+            'Inspektur Pembantu 5',
+            'Kepala Sub Bagian Perencanaan Evaluasi dan Pelaporan',
+            'Kepala Sub Bagian Keuangan dan Aset',
+            'Kepala Sub Bagian Umum dan Kepegawaian'
+        ];
+
         function normalizeUserRecord(raw) {
             if (!raw || typeof raw !== 'object') return null;
             const pick = (...keys) => {
@@ -1602,10 +1615,8 @@
             const filterPejabatSel = document.getElementById('d-pejabat-filter');
             if (filterPejabatSel) {
                 const currentVal = filterPejabatSel.value || 'semua';
-                const currentNameLower = currentUser ? String(currentUser.fullname || '').toLowerCase().trim() : '';
-                const filterList = disposisiUsers.filter(u => String(u.fullname || '').toLowerCase().trim() !== currentNameLower);
                 filterPejabatSel.innerHTML = `<option value="semua">Semua Akun Pejabat</option>` +
-                    filterList.map(u => `<option value="${u.fullname}">${u.fullname}</option>`).join('');
+                    KETERANGAN_PEJABAT_FILTER_LIST.map(name => `<option value="${name}">${name}</option>`).join('');
                 if (Array.from(filterPejabatSel.options).some(o => o.value === currentVal)) {
                     filterPejabatSel.value = currentVal;
                 }
@@ -2172,49 +2183,76 @@
                 grid.innerHTML = `<div class="col-span-full py-16 bg-white/80 dark:bg-slate-900/80 rounded-[2.5rem] border border-slate-200 dark:border-slate-800 text-center text-slate-400 font-bold text-xs sm:text-sm space-y-2"><i class="fa-regular fa-calendar-xmark text-3xl text-slate-300 dark:text-slate-600 block"></i><div>Tidak ada agenda ${dateInfo}.</div></div>`;
                 return;
             }
-            grid.innerHTML = filtered.map(item => {
-                let tipeBadgeClass = 'bg-sky-500/20 text-sky-400 border-sky-500/40';
-                if (item.tipe === 'Surat Edaran') tipeBadgeClass = 'bg-indigo-500/20 text-indigo-300 border-indigo-500/40';
-                else if (item.tipe === 'Surat Umum') tipeBadgeClass = 'bg-purple-500/20 text-purple-300 border-purple-500/40';
-                const arsipCode = getArsipBadgeCode(item);
-                let arsipBadgeClass = 'bg-emerald-500/20 text-emerald-400 border-emerald-500/40';
-                if (arsipCode === 'DIB') arsipBadgeClass = 'bg-amber-500/20 text-amber-400 border-amber-500/40';
-                else if (arsipCode === 'DB') arsipBadgeClass = 'bg-indigo-500/20 text-indigo-400 border-indigo-500/40';
-                else if (arsipCode === 'DAA') arsipBadgeClass = 'bg-cyan-500/20 text-cyan-400 border-cyan-500/40';
-                const statusBadge = item.status === 'selesai'
-                    ? `<span class="bg-slate-800/90 text-slate-200 border border-slate-700 text-[9px] font-bold px-2.5 py-0.5 rounded-full inline-flex items-center gap-1"><i class="fa-regular fa-circle-check text-[9px]"></i>Selesai</span>`
-                    : `<span class="bg-sky-950/80 text-sky-300 border border-sky-500/30 text-[9px] font-bold px-2.5 py-0.5 rounded-full inline-flex items-center gap-1"><i class="fa-regular fa-clock text-[9px]"></i>Terjadwal</span>`;
-                const dispBox = (item.disposisi && item.disposisi.penerima)
-                    ? `<div class="mt-2.5 bg-amber-500/10 border border-amber-500/50 rounded-xl px-3 py-2.5 text-[11px] font-extrabold text-amber-400 flex items-center justify-between gap-1.5">
-                            <div class="flex items-center gap-1.5 min-w-0">
-                                <i class="fa-solid fa-share-nodes text-[10px] flex-shrink-0"></i>
-                                <span class="truncate">Disposisi: ${item.disposisi.penerima}</span>
-                            </div>
-                            ${canCurrentUserDisposisi(item)
-                                ? `<span class="text-[9px] bg-emerald-500/20 text-emerald-500 border border-emerald-500/40 px-1.5 py-0.5 rounded-full flex-shrink-0"><i class="fa-solid fa-unlock mr-0.5"></i>Akses</span>`
-                                : `<span class="text-[9px] bg-slate-200 dark:bg-slate-800 text-slate-500 dark:text-slate-400 border border-slate-300 dark:border-slate-700 px-1.5 py-0.5 rounded-full flex-shrink-0"><i class="fa-solid fa-lock mr-0.5"></i>Terkunci</span>`}
-                       </div>`
-                    : '';
-                const pdfLabel = item.pdfName || 'Dokumen.pdf';
+            // Pisahkan item Tambah Kegiatan (RKB-KG-) agar digabung menjadi 1 kartu kegiatan harian per tanggal
+            const kegiatanGroups = {};
+            const regularItems = [];
+            filtered.forEach(item => {
+                if (String(item.id || '').startsWith('RKB-KG-')) {
+                    const dateKey = cleanDateDisplay(item.tanggal);
+                    if (!kegiatanGroups[dateKey]) kegiatanGroups[dateKey] = [];
+                    kegiatanGroups[dateKey].push(item);
+                } else {
+                    regularItems.push(item);
+                }
+            });
+
+            const groupedCardsHtml = Object.keys(kegiatanGroups).sort().map(dateKey => {
+                const items = kegiatanGroups[dateKey].sort((a, b) => formatTimeWib(a.waktu).localeCompare(formatTimeWib(b.waktu)));
+                const rowsHtml = items.map((it, idx) => `
+                    <div onclick="openDetailModal('${it.id}')" class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700/80 hover:border-teal-400 cursor-pointer transition space-y-1">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="font-black text-teal-700 dark:text-teal-400 text-xs">${idx + 1}. ${formatTimeDotWib(it.waktu)}</span>
+                            <span class="text-[10px] font-bold text-slate-500 dark:text-slate-400">Lihat Detail &rarr;</span>
+                        </div>
+                        <div class="text-[11px] text-slate-700 dark:text-slate-200 leading-snug space-y-0.5">
+                            <div><span class="font-bold text-slate-500 dark:text-slate-400">Asal Surat:</span> ${it.sector || '-'}</div>
+                            <div><span class="font-bold text-slate-500 dark:text-slate-400">Kegiatan:</span> <span class="font-black text-slate-900 dark:text-white">${it.judul || '-'}</span></div>
+                            <div><span class="font-bold text-slate-500 dark:text-slate-400">Tempat:</span> ${it.tempat || '-'}</div>
+                            <div><span class="font-bold text-slate-500 dark:text-slate-400">Keterangan:</span> <span class="font-bold text-amber-700 dark:text-amber-300">${it.pejabat || '-'}</span></div>
+                        </div>
+                    </div>`).join('');
+
                 return `
-                <div onclick="openDetailModal('${item.id}')" class="bg-white dark:bg-slate-900/95 p-5 rounded-[1.75rem] border border-slate-200 dark:border-slate-800/90 shadow-lg hover:border-sky-500/50 hover:-translate-y-0.5 transition cursor-pointer flex flex-col justify-between space-y-3 card-agenda">
-                    <div class="space-y-2.5">
+                <div class="col-span-full bg-white dark:bg-slate-900/95 p-5 rounded-[1.75rem] border border-teal-300/70 dark:border-teal-700/70 shadow-lg flex flex-col justify-between space-y-3 card-agenda">
+                    <div class="flex flex-wrap justify-between items-center gap-2 border-b border-slate-100 dark:border-slate-800 pb-2.5">
+                        <div class="flex items-center gap-2">
+                            <span class="w-8 h-8 rounded-xl bg-teal-100 dark:bg-teal-950 text-teal-600 flex items-center justify-center text-xs"><i class="fa-solid fa-list-check"></i></span>
+                            <div>
+                                <h4 class="font-black text-slate-900 dark:text-white text-xs sm:text-sm">Agenda Kegiatan Harian</h4>
+                                <p class="text-[11px] font-bold text-teal-700 dark:text-teal-400">${formatIndoFullDate(dateKey)} &bull; ${items.length} Kegiatan</p>
+                            </div>
+                        </div>
+                        <button type="button" onclick="sendDailyAgendaWhatsAppByDate('${dateKey}')" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-[11px] rounded-xl shadow flex items-center gap-1.5 transition-colors">
+                            <i class="fa-brands fa-whatsapp text-xs"></i><span>Kirim WA Harian</span>
+                        </button>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">${rowsHtml}</div>
+                </div>`;
+            }).join('');
+
+            const regularCardsHtml = regularItems.map(item => {
+                const arsipBadge = getArsipBadgeCode(item);
+                const pdfLabel = item.pdfName || 'Dokumen.pdf';
+                const statusBadge = item.status === 'selesai'
+                    ? `<span class="px-2.5 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 font-black text-[10px]">Selesai</span>`
+                    : (item.disposisi
+                        ? `<span class="px-2.5 py-0.5 rounded-full bg-amber-100 dark:bg-amber-950 text-amber-700 dark:text-amber-300 font-black text-[10px]">Disposisi</span>`
+                        : `<span class="px-2.5 py-0.5 rounded-full bg-sky-100 dark:bg-sky-950 text-sky-700 dark:text-sky-300 font-black text-[10px]">Terjadwal</span>`);
+                return `
+                <div onclick="openDetailModal('${item.id}')" class="bg-white dark:bg-slate-900/95 p-5 rounded-[1.75rem] border border-slate-200/80 dark:border-slate-800 shadow-lg hover:border-sky-400 cursor-pointer flex flex-col justify-between space-y-3 card-agenda">
+                    <div class="space-y-2">
                         <div class="flex justify-between items-center gap-2">
-                            <span class="bg-slate-100 dark:bg-slate-800/90 text-slate-700 dark:text-slate-200 font-bold px-2.5 py-1 rounded-full text-[11px] border border-slate-200 dark:border-slate-700/80 inline-flex items-center gap-1">
-                                <i class="fa-regular fa-clock text-sky-500 dark:text-sky-400"></i>${formatTimeWib(item.waktu)}
-                            </span>
-                            <div class="flex items-center gap-1.5 flex-wrap justify-end">
-                                <span class="${arsipBadgeClass} border text-[9px] font-black px-2 py-0.5 rounded-full tracking-wide">${arsipCode}</span>
-                                <span class="${tipeBadgeClass} border text-[9px] font-extrabold px-2.5 py-0.5 rounded-full">${item.tipe || 'Agenda Kegiatan'}</span>
+                            <span class="px-2.5 py-0.5 rounded-full bg-sky-50 dark:bg-sky-950/60 text-sky-700 dark:text-sky-300 font-black text-[10px]"><i class="fa-regular fa-clock mr-1"></i>${formatTimeWib(item.waktu)}</span>
+                            <div class="flex items-center gap-1.5">
+                                <span class="px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 font-black text-[10px]">${arsipBadge}</span>
                                 ${statusBadge}
                             </div>
                         </div>
-                        <h4 class="font-black text-slate-900 dark:text-white text-xs sm:text-sm leading-snug line-clamp-2 pt-0.5">${item.judul}</h4>
-                        <div class="space-y-1 text-[11px]">
-                            <p class="text-slate-600 dark:text-slate-400 truncate"><i class="fa-solid fa-location-dot text-rose-500 mr-1.5"></i>${item.tempat || '-'}</p>
-                            <p class="text-slate-600 dark:text-slate-300 truncate"><i class="fa-solid fa-user-tie text-amber-500 mr-1.5"></i>Pejabat: <span class="font-bold text-slate-900 dark:text-white">${item.pejabat || 'Inspektur'}</span></p>
+                        <h4 class="font-black text-slate-900 dark:text-white text-sm leading-snug line-clamp-2">${item.judul || '-'}</h4>
+                        <div class="text-[11px] text-slate-500 dark:text-slate-400 space-y-0.5">
+                            <div><i class="fa-solid fa-location-dot text-rose-500 mr-1.5"></i>${item.tempat || '-'}</div>
+                            <div><i class="fa-solid fa-user-tie text-amber-500 mr-1.5"></i>Pejabat: <span class="font-bold text-slate-700 dark:text-slate-200">${item.pejabat || '-'}</span></div>
                         </div>
-                        ${dispBox}
                     </div>
                     <div class="pt-3 mt-1 border-t border-slate-100 dark:border-slate-800/80 flex justify-between items-center gap-2 text-[11px]">
                         <span class="font-bold text-rose-500 dark:text-sky-400 inline-flex items-center gap-1.5 truncate max-w-[65%]">
@@ -2225,6 +2263,7 @@
                     </div>
                 </div>`;
             }).join('');
+            grid.innerHTML = groupedCardsHtml + regularCardsHtml;
         }
 
         function setTabFilter(t) { currentTabFilter = t; renderAgendas(); }
@@ -3175,45 +3214,17 @@
         }
 
         function openExternalUrlSafe(url) {
-            try { if (window.self === window.top) { window.open(url, '_blank', 'noopener,noreferrer'); return true; } } catch (err) {}
-            return false;
-        }
-
-        function openDriveFolderSafe() {
-            copyTextSafe(GOOGLE_DRIVE_FOLDER_URL);
-            const opened = openExternalUrlSafe(GOOGLE_DRIVE_FOLDER_URL);
-            showActionPopup('Google Drive RaKorBae_Storage_2026', opened ? `Folder penyimpanan dibuka di tab baru & tautan disalin:\n${GOOGLE_DRIVE_FOLDER_URL}` : `Tautan Google Drive telah disalin ke clipboard:\n${GOOGLE_DRIVE_FOLDER_URL}`);
-        }
-
-        function sendWhatsAppAgendaDirect() {
-            const item = window.agendas.find(a => a.id === selectedAgendaId);
-            if (!item) return;
-            const penerimaDisp = (item.disposisi && item.disposisi.penerima) ? item.disposisi.penerima : '-';
-            const instruksiDisp = (item.disposisi && item.disposisi.catatan) ? `"${item.disposisi.catatan}"` : '-';
-            const text = `📌 AGENDA / SURAT - RAKORBAE\n\n📝 Tipe: ${item.tipe || '-'}\n📄 Nomor Surat: ${item.nomorSurat || '-'}\n📄 Perihal: ${item.judul || '-'}\n📅 Hari/Tgl: ${cleanDateDisplay(item.tanggal)}\n⏰ Waktu: ${formatTimeWib(item.waktu)}\n📍 Tempat: ${item.tempat || '-'}\n👔 Pakaian: ${item.pakaian || '-'}\n👥 Dihadiri: ${item.pejabat || '-'}\n🏢 Penyelenggara: ${item.sector || '-'}\n📞 Kontak: ${item.kontak || '-'}\n\n--- DISPOSISI / DELEGASI ---\n👉 Kepada: ${penerimaDisp}\n💬 Instruksi: ${instruksiDisp}\n\n🌐 Akses Portal RaKorBae:\nhttps://rakorbae.vercel.app`;
-            copyTextSafe(text);
-            const opened = openExternalUrlSafe(`https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`);
-            logActivity('Kirim WhatsApp', `Membuka WhatsApp API untuk agenda "${item.judul}" (${item.id}).`);
-            showActionPopup('WhatsApp API Terhubung', opened ? 'Pesan telah diformat, disalin ke clipboard, dan diarahkan ke WhatsApp.' : 'Pesan WhatsApp telah diformat dan disalin ke clipboard.');
-        }
-
-        // ==================== FITUR TAMBAH KEGIATAN & WA HARIAN ====================
-        // Daftar filter tetap pada kolom Keterangan / Pejabat
-        const KETERANGAN_PEJABAT_FILTER_LIST = [
-            'Inspektur',
-            'Sekretaris',
-            'Inspektur Pembantu 1',
-            'Inspektur Pembantu 2',
-            'Inspektur Pembantu 3',
-            'Inspektur Pembantu 4',
-            'Inspektur Pembantu 5',
-            'Kepala Sub Bagian Perencanaan Evaluasi dan Pelaporan',
-            'Kepala Sub Bagian Keuangan dan Aset',
-            'Kepala Sub Bagian Umum dan Kepegawaian'
-        ];
-
-        function getPejabatFilterOptionsHtml() {
-            return KETERANGAN_PEJABAT_FILTER_LIST.map(name => `<option value="${name}">${name}</option>`).join('');
+            // Di dalam pratinjau Canvas (iframe / sandbox), jangan memanggil window.open agar tidak memicu error global
+            if (!url) return false;
+            try {
+                if (window.self !== window.top) return false;
+                const isCanvasPreview = window.location.protocol === 'about:' || window.location.protocol === 'blob:' || window.location.href.includes('googleusercontent');
+                if (isCanvasPreview) return false;
+                const win = window.open(url, '_blank', 'noopener,noreferrer');
+                return Boolean(win);
+            } catch (err) {
+                return false;
+            }
         }
 
         function formatIndoFullDate(dateStr) {
@@ -3230,15 +3241,40 @@
         }
 
         function formatTimeDotWib(w) {
-            const raw = formatTimeWib(w).replace(' WIB', '').trim().replace(':', '.');
-            return `${raw || '08.00'} WIB`;
+            const s = formatTimeWib(w);
+            return s.replace(':', '.');
+        }
+
+        function openDriveFolderSafe() {
+            const opened = openExternalUrlSafe(GOOGLE_DRIVE_FOLDER_URL);
+            if (!opened) {
+                copyTextSafe(GOOGLE_DRIVE_FOLDER_URL);
+                showActionPopup('Tautan Google Drive Disalin', `Tautan folder ${GOOGLE_DRIVE_FOLDER_NAME} telah disalin ke clipboard (Pratinjau Canvas tidak membuka tab baru).`);
+            }
+        }
+
+        function sendWhatsAppAgendaDirect() {
+            const item = window.agendas.find(a => a.id === selectedAgendaId);
+            if (!item) return;
+            const msg = `Assalamualaikum,\nIzin Menginformasikan Agenda Inspektorat Daerah Kota Depok\n${formatIndoFullDate(item.tanggal)}\n\n` +
+                `Jam         : ${formatTimeDotWib(item.waktu)}\n` +
+                `Asal Surat  : ${item.sector || '-'}\n` +
+                `Kegiatan    : ${item.judul || '-'}\n` +
+                `Tempat      : ${item.tempat || '-'}\n` +
+                `Keterangan  : ${item.pejabat || '-'}\n\n` +
+                `Demikian disampaikan, terimakasih.\n-------------------------------------------\n🌐 Akses Portal RaKorBae:\nhttps://rakorbae1.vercel.app`;
+            copyTextSafe(msg);
+            const opened = openExternalUrlSafe(`https://api.whatsapp.com/send?text=${encodeURIComponent(msg)}`);
+            logActivity('Kirim WA', `Mengirim detail agenda "${item.judul}" ke WhatsApp.`);
+            showActionPopup('Pesan WhatsApp Siap', opened ? 'Detail agenda telah disalin & diarahkan ke WhatsApp.' : 'Detail agenda telah disalin ke clipboard (Pratinjau Canvas tidak membuka tab baru).');
         }
 
         function openKegiatanModal() {
             const container = document.getElementById('kegiatan-rows-container');
-            if (!container) return;
-            container.innerHTML = '';
-            addKegiatanRow();
+            if (container) {
+                container.innerHTML = '';
+                addKegiatanRow();
+            }
             document.getElementById('modal-tambah-kegiatan').classList.remove('hidden');
         }
 
@@ -3246,92 +3282,130 @@
             document.getElementById('modal-tambah-kegiatan').classList.add('hidden');
         }
 
+        function toggleKegiatanPejabatChip(btn, label) {
+            const row = btn.closest('.kegiatan-row');
+            if (!row) return;
+            const hiddenInput = row.querySelector('.kg-pejabat-multi');
+            let selected = (hiddenInput.value || '').split(',').map(s => s.trim()).filter(Boolean);
+            const isActive = selected.includes(label);
+            if (isActive) {
+                selected = selected.filter(s => s !== label);
+                btn.classList.remove('bg-teal-600', 'text-white', 'border-teal-600');
+                btn.classList.add('bg-white', 'dark:bg-slate-800', 'text-slate-700', 'dark:text-slate-200', 'border-slate-200', 'dark:border-slate-700');
+            } else {
+                selected.push(label);
+                btn.classList.add('bg-teal-600', 'text-white', 'border-teal-600');
+                btn.classList.remove('bg-white', 'dark:bg-slate-800', 'text-slate-700', 'dark:text-slate-200', 'border-slate-200', 'dark:border-slate-700');
+            }
+            hiddenInput.value = selected.join(', ');
+        }
+
         function addKegiatanRow() {
             const container = document.getElementById('kegiatan-rows-container');
             if (!container) return;
-            const idx = container.children.length + 1;
             const defaultDate = selectedDateStr || cleanDateDisplay(new Date().toISOString());
+            const pejabatOptions = ['Seluruh Pegawai', ...KETERANGAN_PEJABAT_FILTER_LIST];
+            const chipsHtml = pejabatOptions.map(name => {
+                const safeName = name.replace(/'/g, "\\'");
+                return `<button type="button" onclick="toggleKegiatanPejabatChip(this, '${safeName}')" class="px-2.5 py-1 rounded-full border text-[10.5px] font-bold bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-teal-400 transition-colors">${name}</button>`;
+            }).join('');
+
+            const rowIndex = container.querySelectorAll('.kegiatan-row').length + 1;
             const div = document.createElement('div');
-            div.className = 'kegiatan-row bg-slate-50/90 dark:bg-slate-800/80 p-3.5 rounded-2xl border border-slate-200 dark:border-slate-700 space-y-2.5';
+            div.className = 'kegiatan-row bg-slate-50/90 dark:bg-slate-800/70 p-3.5 rounded-2xl border border-slate-200 dark:border-slate-700 space-y-2.5';
             div.innerHTML = `
-                <div class="flex justify-between items-center border-b border-slate-200/70 dark:border-slate-700 pb-1.5">
-                    <span class="font-black text-teal-700 dark:text-teal-400 text-[11px] kegiatan-row-title">Kegiatan ${idx}</span>
-                    <button type="button" onclick="removeKegiatanRow(this)" class="text-rose-500 hover:text-rose-700 font-bold text-[11px] ${idx === 1 ? 'hidden' : ''}"><i class="fa-solid fa-trash mr-1"></i>Hapus</button>
+                <div class="flex items-center justify-between border-b border-slate-200/70 dark:border-slate-700 pb-1.5">
+                    <span class="font-black text-teal-700 dark:text-teal-400 text-[11px]">Kegiatan #${rowIndex}</span>
+                    <button type="button" onclick="if(document.querySelectorAll('#kegiatan-rows-container .kegiatan-row').length > 1) this.closest('.kegiatan-row').remove();" class="text-rose-500 hover:text-rose-700 font-bold text-[11px]"><i class="fa-solid fa-trash mr-1"></i>Hapus</button>
                 </div>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
                     <div>
-                        <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1 text-[11px]">Asal Surat</label>
-                        <input type="text" class="w-full p-2.5 bg-white border border-slate-200 rounded-xl font-semibold text-xs kg-asal" placeholder="Contoh: Setda / BPK RI / -">
+                        <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1 text-[11px]">Tanggal</label>
+                        <input type="date" value="${defaultDate}" required class="w-full p-2.5 bg-white border border-slate-200 rounded-xl font-semibold text-xs kg-tanggal">
                     </div>
                     <div>
-                        <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1 text-[11px]">Tanggal & Waktu (WIB)</label>
-                        <div class="grid grid-cols-2 gap-1.5">
-                            <input type="date" value="${defaultDate}" required class="w-full p-2.5 bg-white border border-slate-200 rounded-xl font-semibold text-xs kg-tanggal">
-                            <input type="time" value="08:00" required class="w-full p-2.5 bg-white border border-slate-200 rounded-xl font-semibold text-xs kg-waktu">
-                        </div>
+                        <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1 text-[11px]">Waktu (WIB)</label>
+                        <input type="time" value="08:00" required class="w-full p-2.5 bg-white border border-slate-200 rounded-xl font-semibold text-xs kg-waktu">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1 text-[11px]">Asal Surat</label>
+                        <input type="text" placeholder="Contoh: Setda / -" class="w-full p-2.5 bg-white border border-slate-200 rounded-xl font-semibold text-xs kg-asal">
                     </div>
                 </div>
                 <div>
-                    <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1 text-[11px]">Acara / Kegiatan</label>
-                    <input type="text" required class="w-full p-2.5 bg-white border border-slate-200 rounded-xl font-semibold text-xs kg-acara" placeholder="Masukkan nama acara / kegiatan">
+                    <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1 text-[11px]">Nama Kegiatan / Acara</label>
+                    <input type="text" required placeholder="Masukkan nama kegiatan" class="w-full p-2.5 bg-white border border-slate-200 rounded-xl font-semibold text-xs kg-acara">
                 </div>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                    <div>
-                        <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1 text-[11px]">Tempat</label>
-                        <input type="text" required class="w-full p-2.5 bg-white border border-slate-200 rounded-xl font-semibold text-xs kg-tempat" placeholder="Contoh: Ruang Rapat / Zoom Meeting">
-                    </div>
-                    <div>
-                        <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1 text-[11px]">Keterangan / Pejabat</label>
-                        <select class="w-full p-2.5 bg-white border border-slate-200 rounded-xl font-bold text-xs kg-pejabat">
-                            <option value="-">- Pilih Pejabat / Keterangan -</option>
-                            ${getPejabatFilterOptionsHtml()}
-                        </select>
-                    </div>
-                </div>`;
+                <div>
+                    <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1 text-[11px]">Tempat</label>
+                    <input type="text" placeholder="Lokasi pelaksanaan" class="w-full p-2.5 bg-white border border-slate-200 rounded-xl font-semibold text-xs kg-tempat">
+                </div>
+                <div>
+                    <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1 text-[11px]">Keterangan / Pejabat (bisa pilih lebih dari 1)</label>
+                    <input type="hidden" class="kg-pejabat-multi" value="">
+                    <div class="flex flex-wrap gap-1.5 pt-0.5">${chipsHtml}</div>
+                </div>
+            `;
             container.appendChild(div);
-        }
-
-        function removeKegiatanRow(btn) {
-            const row = btn.closest('.kegiatan-row');
-            if (row) row.remove();
-            document.querySelectorAll('#kegiatan-rows-container .kegiatan-row-title').forEach((el, i) => {
-                el.innerText = `Kegiatan ${i + 1}`;
-            });
         }
 
         function sendDailyAgendaWhatsApp() {
             const rows = Array.from(document.querySelectorAll('#kegiatan-rows-container .kegiatan-row'));
-            const itemsFromForm = rows.map(r => ({
-                tanggal: r.querySelector('.kg-tanggal').value,
-                waktu: r.querySelector('.kg-waktu').value,
-                judul: r.querySelector('.kg-acara').value.trim(),
-                tempat: r.querySelector('.kg-tempat').value.trim(),
-                pejabat: r.querySelector('.kg-pejabat').value
-            })).filter(it => it.judul);
+            if (rows.length === 0) {
+                sendDailyAgendaWhatsAppByDate(selectedDateStr || cleanDateDisplay(new Date().toISOString()));
+                return;
+            }
+            const firstDate = cleanDateDisplay(rows[0].querySelector('.kg-tanggal').value) || selectedDateStr || cleanDateDisplay(new Date().toISOString());
+            const items = rows.map(r => ({
+                waktu: formatTimeWib(r.querySelector('.kg-waktu').value),
+                sector: r.querySelector('.kg-asal').value.trim() || '-',
+                judul: r.querySelector('.kg-acara').value.trim() || '-',
+                tempat: r.querySelector('.kg-tempat').value.trim() || '-',
+                pejabat: r.querySelector('.kg-pejabat-multi')?.value || 'Seluruh Pegawai'
+            })).sort((a, b) => formatTimeWib(a.waktu).localeCompare(formatTimeWib(b.waktu)));
 
-            const targetDate = itemsFromForm[0]?.tanggal || selectedDateStr || cleanDateDisplay(new Date().toISOString());
-            const itemsFromList = (window.agendas || []).filter(a => cleanDateDisplay(a.tanggal) === cleanDateDisplay(targetDate));
-            const combined = itemsFromForm.length > 0 ? itemsFromForm : itemsFromList;
+            const header = `Assalamualaikum,\nIzin Menginformasikan Agenda Inspektorat Daerah Kota Depok\n${formatIndoFullDate(firstDate)}\n`;
+            const body = '\n' + items.map((it, idx) =>
+                `${idx + 1}. ${formatTimeDotWib(it.waktu)}\n` +
+                `Asal Surat. : ${it.sector}\n` +
+                `Kegiatan.   : ${it.judul}\n` +
+                `Tempat.     : ${it.tempat}\n` +
+                `Keterangan  : ${it.pejabat}`
+            ).join('\n\n') + '\n';
+            const footer = `\n\nDemikian disampaikan, terimakasih.\n-------------------------------------------\n🌐 Akses Portal RaKorBae:\nhttps://rakorbae1.vercel.app`;
+            const fullMessage = header + body + footer;
 
-            const header = `*AGENDA INSPEKTORAT*\n*${formatIndoFullDate(targetDate)}*\n`;
+            copyTextSafe(fullMessage);
+            const opened = openExternalUrlSafe(`https://api.whatsapp.com/send?text=${encodeURIComponent(fullMessage)}`);
+            logActivity('Kirim WA Harian', `Membuka WhatsApp dengan rekap kegiatan harian (${firstDate}).`);
+            showActionPopup('Rekap WA Harian Siap', opened ? 'Format kegiatan harian telah disalin & diarahkan ke WhatsApp.' : 'Format kegiatan harian telah disalin ke clipboard (Pratinjau Canvas tidak membuka tab baru).');
+        }
+        function sendDailyAgendaWhatsAppByDate(dateKey) {
+            const targetDate = cleanDateDisplay(dateKey);
+            const items = (window.agendas || [])
+                .filter(a => cleanDateDisplay(a.tanggal) === targetDate)
+                .sort((a, b) => formatTimeWib(a.waktu).localeCompare(formatTimeWib(b.waktu)));
+
+            const header = `Assalamualaikum,\nIzin Menginformasikan Agenda Inspektorat Daerah Kota Depok\n${formatIndoFullDate(targetDate)}\n`;
             let body = '';
-            if (combined.length === 0) {
-                body = `\n_Belum ada agenda terjadwal pada tanggal ini._\n`;
+            if (items.length === 0) {
+                body = `\nBelum ada agenda terjadwal pada tanggal ini.\n`;
             } else {
-                body = '\n' + combined.map((it, idx) =>
-                    `${idx + 1}. Pukul ${formatTimeDotWib(it.waktu)}\n` +
-                    `Acara : ${it.judul || '-'}\n` +
-                    `Tempat : ${it.tempat || '-'}\n` +
-                    `Ket : ${it.pejabat || '-'}`
+                body = '\n' + items.map((it, idx) =>
+                    `${idx + 1}. ${formatTimeDotWib(it.waktu)}\n` +
+                    `Asal Surat. : ${it.sector || '-'}\n` +
+                    `Kegiatan.   : ${it.judul || '-'}\n` +
+                    `Tempat.     : ${it.tempat || '-'}\n` +
+                    `Keterangan  : ${it.pejabat || '-'}`
                 ).join('\n\n') + '\n';
             }
-            const footer = `\nLink : https://rakorbae.vercel.app\nDemikian agenda sementara hari ini, akan diinformasikan kembali jika terdapat perubahan dan tambahan. Terima kasih.`;
+            const footer = `\n\nDemikian disampaikan, terimakasih.\n-------------------------------------------\n🌐 Akses Portal RaKorBae:\nhttps://rakorbae1.vercel.app`;
             const fullMessage = header + body + footer;
 
             copyTextSafe(fullMessage);
             const opened = openExternalUrlSafe(`https://api.whatsapp.com/send?text=${encodeURIComponent(fullMessage)}`);
             logActivity('Kirim WA Harian', `Membuka WhatsApp dengan rekap agenda harian (${targetDate}).`);
-            showActionPopup('Rekap WA Harian Siap', opened ? 'Format agenda harian telah disalin & diarahkan ke WhatsApp.' : 'Format agenda harian telah disalin ke clipboard.');
+            showActionPopup('Rekap WA Harian Siap', opened ? 'Format agenda harian telah disalin & diarahkan ke WhatsApp.' : 'Format agenda harian telah disalin ke clipboard (Pratinjau Canvas tidak membuka tab baru).');
         }
 
         async function handleKegiatanSubmit(e) {
@@ -3342,68 +3416,77 @@
 
             const submitBtn = document.getElementById('btn-submit-kegiatan');
             setButtonBusy(submitBtn, true, 'Menyimpan...');
-            showLoading('Menyimpan Kegiatan', `Menambahkan ${rows.length} kegiatan ke aplikasi & database...`);
-
+            showLoading('Menyimpan Kegiatan', `Menyimpan ${rows.length} kegiatan ke database...`);
             try {
                 for (let i = 0; i < rows.length; i++) {
                     const r = rows[i];
-                    const sector = r.querySelector('.kg-asal').value.trim() || 'INSPEKTORAT';
+                    const sector = r.querySelector('.kg-asal').value.trim() || '-';
                     const tanggal = cleanDateDisplay(r.querySelector('.kg-tanggal').value);
                     const waktu = formatTimeWib(r.querySelector('.kg-waktu').value);
                     const judul = r.querySelector('.kg-acara').value.trim();
                     const tempat = r.querySelector('.kg-tempat').value.trim() || '-';
-                    const pejabatVal = r.querySelector('.kg-pejabat').value;
-                    const pejabat = (pejabatVal && pejabatVal !== '-') ? pejabatVal : 'Inspektur';
+                    const multiVal = r.querySelector('.kg-pejabat-multi')?.value || '';
+                    const pejabat = multiVal || 'Seluruh Pegawai';
+                    const email = (window.registeredUsers || []).find(u => String(u.jabatan || '').toLowerCase() === 'sekretaris')?.email || 'sekretaris@inspektorat.depok.go.id';
 
-                    const matchedUser = (window.registeredUsers || []).find(u =>
-                        String(u.fullname || '').toLowerCase() === pejabat.toLowerCase() ||
-                        String(u.jabatan || '').toLowerCase() === pejabat.toLowerCase()
-                    );
-                    const email = (matchedUser && matchedUser.email) ? matchedUser.email : 'inspektur@inspektorat.depok.go.id';
-
-                    const newAgenda = {
+                    const newItem = {
                         action: 'create_agenda',
-                        syncCalendar: true,
-                        calendarEmail: email,
-                        driveFolderId: GOOGLE_DRIVE_FOLDER_ID,
-                        driveFolderName: GOOGLE_DRIVE_FOLDER_NAME,
                         id: 'RKB-KG-' + Date.now() + '-' + i,
                         tipe: 'Agenda Kegiatan',
                         nomorSurat: '-',
-                        judul, tanggal, waktu, tempat, email,
-                        pakaian: '-', kontak: '-', pejabat, sector,
-                        status: 'terjadwal', disposisi: null, laporan: null,
-                        pdfName: 'Dokumen.pdf', pdfData: null,
-                        kodeKlasifikasi: '-', kategoriArsip: 'DAS', nomorBerkas: '1',
-                        uraianBerkas: judul, tingkatPerkembangan: 'Copy'
+                        judul,
+                        tanggal,
+                        waktu,
+                        tempat,
+                        email,
+                        pakaian: '-',
+                        kontak: '-',
+                        pejabat,
+                        sector,
+                        status: 'terjadwal',
+                        disposisi: null,
+                        laporan: null,
+                        pdfName: 'Dokumen.pdf',
+                        kodeKlasifikasi: '-',
+                        kategoriArsip: 'DAS',
+                        nomorBerkas: '1',
+                        uraianBerkas: judul,
+                        tingkatPerkembangan: 'Copy'
                     };
-                    window.agendas.unshift(newAgenda);
-                    await sendToGoogleBackendAsync(newAgenda);
-                    logActivity('Tambah Kegiatan', `Menambahkan kegiatan "${judul}" (${tanggal} ${waktu}).`);
+                    window.agendas.unshift(newItem);
+                    await sendToGoogleBackendAsync(newItem);
                 }
                 try { localStorage.setItem('rakorbae_cache_agendas', JSON.stringify(window.agendas)); } catch (err) {}
                 closeKegiatanModal();
                 renderAgendas();
                 updateReminderBadge();
-                showActionPopup('Kegiatan Tersimpan', `Berhasil menyimpan & menyinkronkan ${rows.length} kegiatan ke database.`);
+                showActionPopup('Kegiatan Tersimpan', `Berhasil menyimpan & menyinkronkan ${rows.length} kegiatan ke database (1 kartu per kegiatan).`);
             } finally {
                 hideLoading();
                 setButtonBusy(submitBtn, false);
             }
         }
 
-        function sendToGoogleBackend(data) {
+        function sendToGoogleBackend(payload) {
             if (!APPS_SCRIPT_WEB_APP_URL || APPS_SCRIPT_WEB_APP_URL.includes('YOUR_SCRIPT')) return;
-            fetch(APPS_SCRIPT_WEB_APP_URL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(data) }).catch(() => {});
+            try {
+                fetch(APPS_SCRIPT_WEB_APP_URL, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                }).catch(() => {});
+            } catch (err) {}
         }
 
-        async function sendToGoogleBackendAsync(data) {
+        async function sendToGoogleBackendAsync(payload) {
             if (!APPS_SCRIPT_WEB_APP_URL || APPS_SCRIPT_WEB_APP_URL.includes('YOUR_SCRIPT')) return false;
             try {
                 await fetch(APPS_SCRIPT_WEB_APP_URL, {
-                    method: 'POST', mode: 'no-cors',
-                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                    body: JSON.stringify(data)
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
                 });
                 return true;
             } catch (err) {
@@ -3411,13 +3494,15 @@
             }
         }
 
-        // Bug Fix D: Simpan cache agendas, users, bawahan, & logs setiap sinkronisasi berhasil
         function loadAgendasFromGoogleSheets(isSilent = false) {
-            if (!APPS_SCRIPT_WEB_APP_URL || APPS_SCRIPT_WEB_APP_URL.includes('YOUR_SCRIPT')) return;
-            fetch(APPS_SCRIPT_WEB_APP_URL).then(res => res.json()).then(resData => {
-                if (resData.result === 'success') {
-                    if (Array.isArray(resData.data)) {
-                        window.agendas = resData.data;
+            if (!APPS_SCRIPT_WEB_APP_URL || APPS_SCRIPT_WEB_APP_URL.includes('YOUR_SCRIPT')) {
+                if (!isSilent) hideLoading();
+                return;
+            }
+            fetch(APPS_SCRIPT_WEB_APP_URL).then(r => r.json()).then(resData => {
+                if (resData && resData.result === 'success') {
+                    if (Array.isArray(resData.agendas)) {
+                        window.agendas = resData.agendas;
                         try { localStorage.setItem('rakorbae_cache_agendas', JSON.stringify(window.agendas)); } catch (err) {}
                     }
                     if (Array.isArray(resData.users) && resData.users.length > 0) {
