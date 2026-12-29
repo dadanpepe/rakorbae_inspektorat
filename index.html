@@ -3122,6 +3122,45 @@
             showActionPopup('Pesan WhatsApp Siap', opened ? 'Detail agenda telah disalin & diarahkan ke WhatsApp.' : 'Detail agenda telah disalin ke clipboard (Pratinjau Canvas tidak membuka tab baru).');
         }
 
+        function sendDailyAgendaWhatsAppByDate(dateKey) {
+            const cleanTarget = cleanDateDisplay(dateKey);
+            const items = (window.agendas || [])
+                .filter(a => String(a.id || '').startsWith('RKB-KG-') && cleanDateDisplay(a.tanggal) === cleanTarget)
+                .sort((a, b) => formatTimeWib(a.waktu).localeCompare(formatTimeWib(b.waktu)));
+
+            if (items.length === 0) {
+                showActionPopup('Data Kosong', 'Tidak ada kegiatan harian pada tanggal tersebut untuk dikirim.', false);
+                return;
+            }
+
+            const bodyBlocks = items.map((it, idx) =>
+                `${idx + 1}. ${formatTimeDotWib(it.waktu)}\n` +
+                `Asal Surat. : ${it.sector || '-'}\n` +
+                `Kegiatan.   : ${it.judul || '-'}\n` +
+                `Tempat.     : ${it.tempat || '-'}\n` +
+                `Keterangan  : ${it.pejabat || '-'}`
+            ).join('\n\n');
+
+            const msg = `Assalamualaikum,\n` +
+                `Izin Menginformasikan Agenda Inspektorat Daerah Kota Depok\n` +
+                `${formatIndoFullDate(cleanTarget)}\n\n` +
+                `${bodyBlocks}\n\n\n` +
+                `Demikian disampaikan, terimakasih.\n` +
+                `-------------------------------------------\n` +
+                `🌐 Akses Portal RaKorBae:\n` +
+                `https://rakorbae1.vercel.app`;
+
+            copyTextSafe(msg);
+            const opened = openExternalUrlSafe(`https://api.whatsapp.com/send?text=${encodeURIComponent(msg)}`);
+            logActivity('Kirim WA Harian', `Mengirim rekap ${items.length} kegiatan harian tanggal ${formatIndoFullDate(cleanTarget)} ke WhatsApp.`);
+            showActionPopup(
+                'Pesan WA Harian Siap',
+                opened
+                    ? `Rekap ${items.length} kegiatan harian telah disalin & diarahkan ke WhatsApp.`
+                    : `Rekap ${items.length} kegiatan harian telah disalin ke clipboard (Pratinjau Canvas tidak membuka tab baru).`
+            );
+        }
+
         function openKegiatanModal() {
             const container = document.getElementById('kegiatan-rows-container');
             if (container) {
