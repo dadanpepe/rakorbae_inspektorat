@@ -122,9 +122,9 @@
         }
         #globalLoadingOverlay.is-visible .loader-card { transform: scale(1) translateY(0); opacity: 1; }
         @media (max-width: 640px) {
-            html { font-size: 14px; }
+            html { font-size: 13.5px; }
             #d-btn-surat-masuk span, #d-btn-add-agenda span { font-size: 11px; }
-            #m-date-strip button { min-width: 46px; padding: 0.4rem 0.55rem; }
+            #m-date-strip button { min-width: 48px; padding: 0.45rem 0.55rem; }
             body { overflow-x: hidden; }
             .login-bg {
                 background-image: linear-gradient(135deg, rgba(12, 74, 110, 0.78), rgba(15, 23, 42, 0.88)), url('kotadepok.png');
@@ -183,8 +183,26 @@
             main .no-print > button {
                 width: 100% !important;
                 justify-content: center;
-                padding: 0.65rem 0.5rem !important;
-                min-height: 2.5rem;
+                padding: 0.7rem 0.5rem !important;
+                min-height: 2.6rem;
+                border-radius: 0.9rem !important;
+            }
+            /* Kartu agenda lebih ringkas di HP */
+            .card-agenda {
+                padding: 1rem !important;
+                border-radius: 1.35rem !important;
+                gap: 0.6rem !important;
+            }
+            /* Modal di HP tampil lebih penuh dan nyaman digulir */
+            #modal-form-agenda > div,
+            #modal-tambah-kegiatan > div,
+            #modal-detail-agenda > div,
+            #modal-disposisi > div,
+            #modal-surat-masuk > div,
+            #modal-activity-logs > div {
+                border-radius: 1.5rem !important;
+                padding: 1rem !important;
+                max-height: 94dvh !important;
             }
             #floating-scroll-actions {
                 bottom: 1rem;
@@ -197,7 +215,82 @@
                 border-radius: 0.875rem;
             }
         }
-        @media (min-width: 1024px) { html { font-size: 15px; } }
+        /* Penyesuaian khusus tampilan layar PC / Desktop agar lebih lega */
+        @media (min-width: 1024px) {
+            html { font-size: 15px; }
+            header > div > div {
+                gap: 1rem;
+            }
+            /* Cegah judul RaKorBae Inspektorat terpotong di layar PC */
+            header > div > div > div:first-child {
+                flex: 0 0 auto;
+                min-width: max-content;
+            }
+            header h1 {
+                font-size: 1.15rem !important;
+                white-space: nowrap;
+            }
+            header p {
+                white-space: nowrap;
+                font-size: 9.5px !important;
+            }
+            header .mobile-icon-bar {
+                gap: 0.45rem;
+                flex-wrap: nowrap;
+                justify-content: flex-end;
+            }
+            header .mobile-icon-bar > button,
+            header .mobile-icon-bar > div {
+                height: 2.35rem;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                flex-shrink: 0;
+            }
+            #btn-reminders,
+            #btn-theme-toggle,
+            #d-btn-activity-logs,
+            #d-btn-manual-sync,
+            header button[onclick="openLogoutModal()"] {
+                width: 2.35rem;
+                padding-left: 0;
+                padding-right: 0;
+            }
+            #live-realtime-clock {
+                font-size: 10.5px;
+                letter-spacing: 0.015em;
+            }
+            #user-display-badge {
+                max-width: 150px;
+                font-size: 11px;
+            }
+            #main-content {
+                padding-top: 2rem;
+                padding-bottom: 2.5rem;
+            }
+            main .no-print {
+                display: flex !important;
+                flex-wrap: nowrap;
+                gap: 0.6rem;
+            }
+            main .no-print > button {
+                padding: 0.6rem 1.05rem !important;
+                border-radius: 1rem !important;
+            }
+            .card-agenda {
+                padding: 1.35rem !important;
+                border-radius: 1.75rem !important;
+                transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+            }
+            .card-agenda:hover {
+                transform: translateY(-3px);
+                box-shadow: 0 14px 30px -10px rgba(2, 132, 199, 0.22);
+            }
+            #m-date-strip button {
+                min-width: 58px;
+                padding: 0.55rem 0.75rem;
+            }
+        }
     </style>
 </head>
 <body class="bg-slate-100 dark:bg-slate-950 font-sans text-slate-800 dark:text-slate-100 min-h-screen antialiased flex flex-col justify-between overflow-x-hidden selection:bg-sky-500 selection:text-white transition-colors duration-300">
@@ -2400,7 +2493,7 @@
                 const headersLower = Object.keys(rows[0] || {}).map(k => k.toLowerCase().trim());
                 const hasRequiredCols = headersLower.some(h => h.includes('nama instansi') || h.includes('asal surat') || h.includes('instansi'))
                     && headersLower.some(h => h.includes('nomor surat') || h.includes('no surat') || h.includes('no. surat'))
-                    && headersLower.some(h => h.includes('perihal') || h.includes('judul') || h.includes('nama kegiatan'));
+                    && headersLower.some(h => h.includes('perihal') || h.includes('judul', 'nama kegiatan'));
                 if (!hasRequiredCols) {
                     hideLoading();
                     showImportRejectedModal('Struktur kolom tidak sesuai! Pastikan minimal terdapat kolom: Nama Instansi (Asal Surat), Nomor Surat, dan Perihal. Silakan unduh template di bawah ini.');
@@ -3105,9 +3198,22 @@
         }
 
         // ==================== FITUR TAMBAH KEGIATAN & WA HARIAN ====================
+        // Daftar filter tetap pada kolom Keterangan / Pejabat
+        const KETERANGAN_PEJABAT_FILTER_LIST = [
+            'Inspektur',
+            'Sekretaris',
+            'Inspektur Pembantu 1',
+            'Inspektur Pembantu 2',
+            'Inspektur Pembantu 3',
+            'Inspektur Pembantu 4',
+            'Inspektur Pembantu 5',
+            'Kepala Sub Bagian Perencanaan Evaluasi dan Pelaporan',
+            'Kepala Sub Bagian Keuangan dan Aset',
+            'Kepala Sub Bagian Umum dan Kepegawaian'
+        ];
+
         function getPejabatFilterOptionsHtml() {
-            const users = getEligiblePejabatFromUsers();
-            return users.map(u => `<option value="${u.fullname}">${u.fullname}</option>`).join('');
+            return KETERANGAN_PEJABAT_FILTER_LIST.map(name => `<option value="${name}">${name}</option>`).join('');
         }
 
         function formatIndoFullDate(dateStr) {
@@ -3160,29 +3266,27 @@
                     <div>
                         <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1 text-[11px]">Tanggal & Waktu (WIB)</label>
                         <div class="grid grid-cols-2 gap-1.5">
-                            <input type="date" required value="${defaultDate}" class="w-full p-2.5 bg-white border border-slate-200 rounded-xl font-semibold text-xs kg-tanggal">
-                            <input type="time" required value="09:00" class="w-full p-2.5 bg-white border border-slate-200 rounded-xl font-semibold text-xs kg-waktu">
+                            <input type="date" value="${defaultDate}" required class="w-full p-2.5 bg-white border border-slate-200 rounded-xl font-semibold text-xs kg-tanggal">
+                            <input type="time" value="08:00" required class="w-full p-2.5 bg-white border border-slate-200 rounded-xl font-semibold text-xs kg-waktu">
                         </div>
                     </div>
                 </div>
                 <div>
-                    <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1 text-[11px]">Kegiatan</label>
-                    <input type="text" required class="w-full p-2.5 bg-white border border-slate-200 rounded-xl font-semibold text-xs kg-kegiatan" placeholder="Masukkan nama kegiatan">
+                    <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1 text-[11px]">Acara / Kegiatan</label>
+                    <input type="text" required class="w-full p-2.5 bg-white border border-slate-200 rounded-xl font-semibold text-xs kg-acara" placeholder="Masukkan nama acara / kegiatan">
                 </div>
-                <div>
-                    <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1 text-[11px]">Tempat</label>
-                    <input type="text" required class="w-full p-2.5 bg-white border border-slate-200 rounded-xl font-semibold text-xs kg-tempat" placeholder="Masukkan tempat pelaksanaan">
-                </div>
-                <div class="space-y-1.5">
-                    <label class="block font-bold text-slate-700 dark:text-slate-300 text-[11px]">Keterangan / Pejabat</label>
-                    <div class="flex gap-1.5">
-                        <select onchange="appendPejabatToKegiatan(this)" class="w-full p-2 bg-sky-50 border border-sky-200 rounded-xl font-bold text-xs kg-pejabat-select">
-                            <option value="">-- Pilih / Filter Akun Pejabat --</option>
-                            <option value="Seluruh Pegawai">Seluruh Pegawai</option>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <div>
+                        <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1 text-[11px]">Tempat</label>
+                        <input type="text" required class="w-full p-2.5 bg-white border border-slate-200 rounded-xl font-semibold text-xs kg-tempat" placeholder="Contoh: Ruang Rapat / Zoom Meeting">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1 text-[11px]">Keterangan / Pejabat</label>
+                        <select class="w-full p-2.5 bg-white border border-slate-200 rounded-xl font-bold text-xs kg-pejabat">
+                            <option value="-">- Pilih Pejabat / Keterangan -</option>
                             ${getPejabatFilterOptionsHtml()}
                         </select>
                     </div>
-                    <input type="text" required class="w-full p-2.5 bg-white border border-slate-200 rounded-xl font-semibold text-xs kg-keterangan" placeholder="Contoh: Sekretaris, Irban 4 (pilih dari dropdown atau ketik manual)">
                 </div>`;
             container.appendChild(div);
         }
@@ -3190,22 +3294,44 @@
         function removeKegiatanRow(btn) {
             const row = btn.closest('.kegiatan-row');
             if (row) row.remove();
-            document.querySelectorAll('#kegiatan-rows-container .kegiatan-row').forEach((el, i) => {
-                const title = el.querySelector('.kegiatan-row-title');
-                if (title) title.innerText = `Kegiatan ${i + 1}`;
+            document.querySelectorAll('#kegiatan-rows-container .kegiatan-row-title').forEach((el, i) => {
+                el.innerText = `Kegiatan ${i + 1}`;
             });
         }
 
-        function appendPejabatToKegiatan(selectEl) {
-            const val = String(selectEl.value || '').trim();
-            if (!val) return;
-            const row = selectEl.closest('.kegiatan-row');
-            const input = row ? row.querySelector('.kg-keterangan') : null;
-            if (!input) return;
-            const parts = input.value.split(',').map(s => s.trim()).filter(Boolean);
-            if (!parts.includes(val)) parts.push(val);
-            input.value = parts.join(', ');
-            selectEl.value = '';
+        function sendDailyAgendaWhatsApp() {
+            const rows = Array.from(document.querySelectorAll('#kegiatan-rows-container .kegiatan-row'));
+            const itemsFromForm = rows.map(r => ({
+                tanggal: r.querySelector('.kg-tanggal').value,
+                waktu: r.querySelector('.kg-waktu').value,
+                judul: r.querySelector('.kg-acara').value.trim(),
+                tempat: r.querySelector('.kg-tempat').value.trim(),
+                pejabat: r.querySelector('.kg-pejabat').value
+            })).filter(it => it.judul);
+
+            const targetDate = itemsFromForm[0]?.tanggal || selectedDateStr || cleanDateDisplay(new Date().toISOString());
+            const itemsFromList = (window.agendas || []).filter(a => cleanDateDisplay(a.tanggal) === cleanDateDisplay(targetDate));
+            const combined = itemsFromForm.length > 0 ? itemsFromForm : itemsFromList;
+
+            const header = `*AGENDA INSPEKTORAT*\n*${formatIndoFullDate(targetDate)}*\n`;
+            let body = '';
+            if (combined.length === 0) {
+                body = `\n_Belum ada agenda terjadwal pada tanggal ini._\n`;
+            } else {
+                body = '\n' + combined.map((it, idx) =>
+                    `${idx + 1}. Pukul ${formatTimeDotWib(it.waktu)}\n` +
+                    `Acara : ${it.judul || '-'}\n` +
+                    `Tempat : ${it.tempat || '-'}\n` +
+                    `Ket : ${it.pejabat || '-'}`
+                ).join('\n\n') + '\n';
+            }
+            const footer = `\nLink : https://rakorbae.vercel.app\nDemikian agenda sementara hari ini, akan diinformasikan kembali jika terdapat perubahan dan tambahan. Terima kasih.`;
+            const fullMessage = header + body + footer;
+
+            copyTextSafe(fullMessage);
+            const opened = openExternalUrlSafe(`https://api.whatsapp.com/send?text=${encodeURIComponent(fullMessage)}`);
+            logActivity('Kirim WA Harian', `Membuka WhatsApp dengan rekap agenda harian (${targetDate}).`);
+            showActionPopup('Rekap WA Harian Siap', opened ? 'Format agenda harian telah disalin & diarahkan ke WhatsApp.' : 'Format agenda harian telah disalin ke clipboard.');
         }
 
         async function handleKegiatanSubmit(e) {
@@ -3216,275 +3342,171 @@
 
             const submitBtn = document.getElementById('btn-submit-kegiatan');
             setButtonBusy(submitBtn, true, 'Menyimpan...');
-            showLoading('Menyimpan Kegiatan', `Menyimpan ${rows.length} kegiatan ke database...`);
+            showLoading('Menyimpan Kegiatan', `Menambahkan ${rows.length} kegiatan ke aplikasi & database...`);
 
             try {
-                const savedDates = [];
                 for (let i = 0; i < rows.length; i++) {
                     const r = rows[i];
-                    const asal = r.querySelector('.kg-asal').value.trim() || '-';
+                    const sector = r.querySelector('.kg-asal').value.trim() || 'INSPEKTORAT';
                     const tanggal = cleanDateDisplay(r.querySelector('.kg-tanggal').value);
                     const waktu = formatTimeWib(r.querySelector('.kg-waktu').value);
-                    const kegiatan = r.querySelector('.kg-kegiatan').value.trim();
-                    const tempat = r.querySelector('.kg-tempat').value.trim();
-                    const keterangan = r.querySelector('.kg-keterangan').value.trim() || '-';
+                    const judul = r.querySelector('.kg-acara').value.trim();
+                    const tempat = r.querySelector('.kg-tempat').value.trim() || '-';
+                    const pejabatVal = r.querySelector('.kg-pejabat').value;
+                    const pejabat = (pejabatVal && pejabatVal !== '-') ? pejabatVal : 'Inspektur';
 
-                    const firstPejabat = keterangan.split(',')[0].trim();
                     const matchedUser = (window.registeredUsers || []).find(u =>
-                        String(u.fullname || '').toLowerCase().trim() === firstPejabat.toLowerCase()
+                        String(u.fullname || '').toLowerCase() === pejabat.toLowerCase() ||
+                        String(u.jabatan || '').toLowerCase() === pejabat.toLowerCase()
                     );
-                    const targetEmail = matchedUser ? matchedUser.email : 'sekretaris@inspektorat.depok.go.id';
+                    const email = (matchedUser && matchedUser.email) ? matchedUser.email : 'inspektur@inspektorat.depok.go.id';
 
-                    const newItem = {
+                    const newAgenda = {
                         action: 'create_agenda',
                         syncCalendar: true,
-                        calendarEmail: targetEmail,
-                        id: 'RKB-KG-' + Date.now() + '-' + Math.floor(100 + Math.random() * 900) + '-' + i,
+                        calendarEmail: email,
+                        driveFolderId: GOOGLE_DRIVE_FOLDER_ID,
+                        driveFolderName: GOOGLE_DRIVE_FOLDER_NAME,
+                        id: 'RKB-KG-' + Date.now() + '-' + i,
                         tipe: 'Agenda Kegiatan',
                         nomorSurat: '-',
-                        judul: kegiatan,
-                        tanggal,
-                        waktu,
-                        tempat,
-                        email: targetEmail,
-                        pakaian: '-',
-                        kontak: '-',
-                        pejabat: keterangan,
-                        sector: asal,
-                        status: 'terjadwal',
-                        disposisi: null,
-                        laporan: null,
-                        pdfName: 'Dokumen.pdf',
-                        kodeKlasifikasi: '-',
-                        kategoriArsip: 'DAS',
-                        nomorBerkas: '1',
-                        uraianBerkas: kegiatan,
-                        tingkatPerkembangan: 'Copy'
+                        judul, tanggal, waktu, tempat, email,
+                        pakaian: '-', kontak: '-', pejabat, sector,
+                        status: 'terjadwal', disposisi: null, laporan: null,
+                        pdfName: 'Dokumen.pdf', pdfData: null,
+                        kodeKlasifikasi: '-', kategoriArsip: 'DAS', nomorBerkas: '1',
+                        uraianBerkas: judul, tingkatPerkembangan: 'Copy'
                     };
-                    window.agendas.unshift(newItem);
-                    savedDates.push(tanggal);
-                    await sendToGoogleBackendAsync(newItem);
-                    logActivity('Tambah Kegiatan', `Menambahkan kegiatan "${kegiatan}" (${tanggal} ${waktu}).`);
+                    window.agendas.unshift(newAgenda);
+                    await sendToGoogleBackendAsync(newAgenda);
+                    logActivity('Tambah Kegiatan', `Menambahkan kegiatan "${judul}" (${tanggal} ${waktu}).`);
                 }
-
                 try { localStorage.setItem('rakorbae_cache_agendas', JSON.stringify(window.agendas)); } catch (err) {}
-                if (savedDates[0]) selectedDateStr = savedDates[0];
                 closeKegiatanModal();
-                renderDateStrip(currentDisplayedMonthDate);
                 renderAgendas();
                 updateReminderBadge();
-                showActionPopup('Berhasil Disimpan!', `${rows.length} kegiatan berhasil disimpan dan disinkronkan.`);
+                showActionPopup('Kegiatan Tersimpan', `Berhasil menyimpan & menyinkronkan ${rows.length} kegiatan ke database.`);
             } finally {
                 hideLoading();
                 setButtonBusy(submitBtn, false);
             }
         }
 
-        function sendDailyAgendaWhatsApp() {
-            const targetDate = selectedDateStr || cleanDateDisplay(new Date().toISOString());
-            const items = (window.agendas || [])
-                .filter(a => cleanDateDisplay(a.tanggal) === targetDate)
-                .sort((a, b) => formatTimeWib(a.waktu).localeCompare(formatTimeWib(b.waktu)));
-
-            if (items.length === 0) {
-                showActionPopup('Agenda Kosong', `Tidak ada kegiatan tersimpan pada tanggal ${formatIndoFullDate(targetDate)}.`, false);
-                return;
-            }
-
-            const dateHeader = formatIndoFullDate(targetDate);
-            const lines = [
-                'Assalamualaikum,',
-                'Izin Menginformasikan Agenda Inspektorat Daerah Kota Depok',
-                dateHeader,
-                ''
-            ];
-
-            items.forEach((a, idx) => {
-                lines.push(`${idx + 1}. ${formatTimeDotWib(a.waktu)}`);
-                lines.push(`Asal Surat. : ${a.sector || '-'}`);
-                lines.push(`Kegiatan.   : ${a.judul || '-'}`);
-                lines.push(`Tempat.     : ${a.tempat || '-'}`);
-                lines.push(`Keterangan  : ${a.pejabat || '-'}`);
-                lines.push('');
-            });
-
-            lines.push('');
-            lines.push('Demikian disampaikan, terimakasih.');
-
-            const text = lines.join('\n');
-            copyTextSafe(text);
-            const opened = openExternalUrlSafe(`https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`);
-            logActivity('Kirim WA Harian', `Mengirim daftar ${items.length} kegiatan tanggal ${dateHeader} ke WhatsApp.`);
-            showActionPopup('Format WA Harian Siap', opened ? `Daftar ${items.length} kegiatan (${dateHeader}) telah disalin dan dibuka di WhatsApp.` : `Daftar ${items.length} kegiatan (${dateHeader}) telah disalin ke clipboard.`);
+        function sendToGoogleBackend(data) {
+            if (!APPS_SCRIPT_WEB_APP_URL || APPS_SCRIPT_WEB_APP_URL.includes('YOUR_SCRIPT')) return;
+            fetch(APPS_SCRIPT_WEB_APP_URL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(data) }).catch(() => {});
         }
 
         async function sendToGoogleBackendAsync(data) {
             if (!APPS_SCRIPT_WEB_APP_URL || APPS_SCRIPT_WEB_APP_URL.includes('YOUR_SCRIPT')) return false;
             try {
-                await fetch(APPS_SCRIPT_WEB_APP_URL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
-                return true;
-            } catch (err) { return false; }
-        }
-
-        function sendToGoogleBackend(data) {
-            return sendToGoogleBackendAsync(data);
-        }
-
-        function loadAgendasFromGoogleSheets(silent = false) {
-            if (!APPS_SCRIPT_WEB_APP_URL || APPS_SCRIPT_WEB_APP_URL.includes('YOUR_SCRIPT')) {
-                if (!silent) hideLoading();
-                return;
-            }
-            fetch(APPS_SCRIPT_WEB_APP_URL)
-                .then(res => res.json())
-                .then(resData => {
-                    if (resData.result === 'success') {
-                        if (Array.isArray(resData.data)) {
-                            window.agendas = resData.data.map(item => ({
-                                ...item,
-                                tanggal: cleanDateDisplay(item.tanggal),
-                                waktu: formatTimeWib(item.waktu),
-                                kodeKlasifikasi: extractKodeKlasifikasi(item.nomorSurat)
-                            }));
-                            try { localStorage.setItem('rakorbae_cache_agendas', JSON.stringify(window.agendas)); } catch (err) {}
-                        }
-                        if (Array.isArray(resData.logs)) {
-                            activityLogs = resData.logs;
-                            try { localStorage.setItem('rakorbae_activity_logs', JSON.stringify(activityLogs)); } catch (err) {}
-                        }
-                        const mergedUsers = [];
-                        const seen = new Set();
-                        const addIfUnique = (u) => {
-                            const normalized = normalizeUserRecord(u);
-                            if (!normalized) return;
-                            const key = String(normalized.username || normalized.email || normalized.fullname).toLowerCase().trim();
-                            if (seen.has(key)) return;
-                            seen.add(key);
-                            mergedUsers.push(normalized);
-                        };
-                        if (Array.isArray(resData.users)) resData.users.forEach(addIfUnique);
-                        (window.registeredUsers || []).forEach(addIfUnique);
-                        if (!mergedUsers.some(u => String(u.username || '').toLowerCase() === 'admin' && String(u.role || '').toLowerCase() === 'admin')) {
-                            addIfUnique({ username: 'admin', password: '12345', role: 'admin', fullname: 'Administrator', jabatan: 'Admin Protokol', email: 'admin@inspektorat.depok.go.id' });
-                        }
-                        if (mergedUsers.length > 0) {
-                            window.registeredUsers = mergedUsers;
-                            try { localStorage.setItem('rakorbae_cache_users', JSON.stringify(mergedUsers)); } catch (err) {}
-                            if (currentUser) {
-                                const synced = syncUserFromDatabase(currentUser);
-                                if (synced) {
-                                    currentUser = synced;
-                                    currentRole = synced.role || (String(synced.username || '').toLowerCase() === 'admin' ? 'admin' : 'pejabat');
-                                    try {
-                                        localStorage.setItem('rakorbae_active_user', JSON.stringify(currentUser));
-                                        localStorage.setItem('rakorbae_active_role', currentRole);
-                                    } catch (err) {}
-                                    switchRole(currentRole);
-                                }
-                            }
-                        }
-                        if (Array.isArray(resData.bawahan)) {
-                            window.bawahanDisposisi = resData.bawahan;
-                            try { localStorage.setItem('rakorbae_cache_bawahan', JSON.stringify(window.bawahanDisposisi)); } catch (err) {}
-                        } else if (Array.isArray(resData.bawahanDisposisi)) {
-                            window.bawahanDisposisi = resData.bawahanDisposisi;
-                            try { localStorage.setItem('rakorbae_cache_bawahan', JSON.stringify(window.bawahanDisposisi)); } catch (err) {}
-                        }
-                        renderSubordinateOptions();
-                        renderAgendas();
-                        updateReminderBadge();
-                        if (!document.getElementById('modal-surat-masuk').classList.contains('hidden')) renderSuratMasukList();
-                        if (!silent) {
-                            logActivity('Sinkronisasi', `Sinkronisasi berhasil: ${window.agendas.length} agenda & ${mergedUsers.length} akun pejabat diperbarui.`);
-                            showActionPopup('Sinkronisasi Berhasil', `Data terbaru berhasil dimuat (${window.agendas.length} agenda & ${mergedUsers.length} akun pejabat).`);
-                        }
-                    }
-                    if (!silent) hideLoading();
-                })
-                .catch(() => {
-                    if (!silent) {
-                        hideLoading();
-                        logActivity('Sinkronisasi', 'Gagal terhubung ke server, menampilkan data lokal.');
-                    }
+                await fetch(APPS_SCRIPT_WEB_APP_URL, {
+                    method: 'POST', mode: 'no-cors',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify(data)
                 });
+                return true;
+            } catch (err) {
+                return false;
+            }
+        }
+
+        // Bug Fix D: Simpan cache agendas, users, bawahan, & logs setiap sinkronisasi berhasil
+        function loadAgendasFromGoogleSheets(isSilent = false) {
+            if (!APPS_SCRIPT_WEB_APP_URL || APPS_SCRIPT_WEB_APP_URL.includes('YOUR_SCRIPT')) return;
+            fetch(APPS_SCRIPT_WEB_APP_URL).then(res => res.json()).then(resData => {
+                if (resData.result === 'success') {
+                    if (Array.isArray(resData.data)) {
+                        window.agendas = resData.data;
+                        try { localStorage.setItem('rakorbae_cache_agendas', JSON.stringify(window.agendas)); } catch (err) {}
+                    }
+                    if (Array.isArray(resData.users) && resData.users.length > 0) {
+                        const dbUsers = resData.users.map(normalizeUserRecord).filter(Boolean);
+                        const merged = [...dbUsers];
+                        (window.registeredUsers || []).forEach(localU => {
+                            const lKey = String(localU.username || localU.email || localU.fullname || '').toLowerCase().trim();
+                            if (lKey && !merged.some(m => String(m.username || m.email || m.fullname || '').toLowerCase().trim() === lKey)) {
+                                merged.push(localU);
+                            }
+                        });
+                        if (merged.length > 0) {
+                            window.registeredUsers = merged;
+                            try { localStorage.setItem('rakorbae_cache_users', JSON.stringify(window.registeredUsers)); } catch (err) {}
+                        }
+                    }
+                    if (Array.isArray(resData.bawahan)) {
+                        window.bawahanDisposisi = resData.bawahan;
+                        try { localStorage.setItem('rakorbae_cache_bawahan', JSON.stringify(window.bawahanDisposisi)); } catch (err) {}
+                    }
+                    if (Array.isArray(resData.logs) && resData.logs.length > 0) {
+                        activityLogs = resData.logs;
+                        try { localStorage.setItem('rakorbae_activity_logs', JSON.stringify(activityLogs)); } catch (err) {}
+                    }
+                    if (currentUser) {
+                        const synced = syncUserFromDatabase(currentUser);
+                        if (synced) {
+                            currentUser = synced;
+                            currentRole = synced.role || currentRole;
+                            try {
+                                localStorage.setItem('rakorbae_active_user', JSON.stringify(currentUser));
+                                localStorage.setItem('rakorbae_active_role', currentRole);
+                            } catch (err) {}
+                            switchRole(currentRole);
+                        }
+                    }
+                    renderSubordinateOptions();
+                    initCalendarAndHeader();
+                    renderAgendas();
+                    updateReminderBadge();
+                    if (!isSilent) {
+                        hideLoading();
+                        showActionPopup('Sinkronisasi Berhasil', `Data berhasil disinkronkan dari database (${window.agendas.length} agenda/surat).`);
+                    }
+                } else if (!isSilent) {
+                    hideLoading();
+                    showActionPopup('Sinkronisasi Gagal', 'Server tidak mengembalikan status sukses.', false);
+                }
+            }).catch(() => {
+                if (!isSilent) {
+                    hideLoading();
+                    showActionPopup('Koneksi Bermasalah', 'Gagal terhubung ke server Google Apps Script. Menampilkan data cache lokal.', false);
+                }
+            });
         }
     </script>
 
-    <!-- MODAL POPUP IMPORT DITOLAK -->
+    <!-- MODAL POPUP PENOLAKAN IMPORT EXCEL -->
     <div id="importRejectedModal" class="hidden fixed inset-0 bg-slate-950/75 backdrop-blur-md z-[1050] flex items-center justify-center p-3 overflow-y-auto">
-        <div class="bg-white dark:bg-slate-900 rounded-[2.25rem] w-full max-w-xs sm:max-w-sm p-6 space-y-4 shadow-2xl border border-rose-200 dark:border-rose-900/60 text-center my-auto">
-            <div class="w-16 h-16 bg-rose-100 dark:bg-rose-950 text-rose-600 rounded-full flex items-center justify-center mx-auto text-3xl shadow-inner">
-                <i class="fa-solid fa-file-circle-xmark"></i>
-            </div>
+        <div class="bg-white dark:bg-slate-900 rounded-[2.25rem] w-full max-w-sm p-6 space-y-4 shadow-2xl border border-rose-200 dark:border-rose-900/60 text-center my-auto">
+            <div class="w-16 h-16 bg-rose-100 dark:bg-rose-950 text-rose-600 rounded-full flex items-center justify-center mx-auto text-3xl shadow-inner"><i class="fa-solid fa-file-circle-xmark"></i></div>
             <div class="space-y-1.5">
-                <h3 class="text-base font-black text-rose-600 dark:text-rose-400">Import Ditolak!</h3>
+                <h3 class="text-base font-black text-rose-600 dark:text-rose-400">Import File Ditolak!</h3>
                 <p id="importRejectedReason" class="text-xs text-slate-600 dark:text-slate-300 font-medium leading-relaxed">Format file atau struktur kolom tidak sesuai dengan template RaKorBae.</p>
             </div>
+            <div class="bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 rounded-2xl p-3 text-left text-[11px] text-amber-900 dark:text-amber-200 space-y-1">
+                <p class="font-black"><i class="fa-solid fa-circle-info mr-1"></i>Kolom Wajib Template:</p>
+                <p class="leading-snug">Nama Instansi (Asal Surat), Nomor Surat, Tanggal Surat, Perihal, Tanggal Pelaksanaan, Waktu Pelaksanaan, Tempat.</p>
+            </div>
             <div class="pt-1 flex flex-col space-y-2">
-                <button type="button" onclick="downloadImportTemplateExcel()" class="w-full py-3 bg-amber-500 hover:bg-amber-600 text-slate-950 font-black text-xs rounded-xl shadow flex items-center justify-center space-x-2">
-                    <i class="fa-solid fa-file-arrow-down text-xs"></i><span>Unduh Template Import (.xlsx)</span>
-                </button>
+                <button type="button" onclick="downloadImportTemplateExcel(); closeImportRejectedModal();" class="w-full py-2.5 bg-amber-500 hover:bg-amber-600 text-slate-950 font-black text-xs rounded-xl shadow flex items-center justify-center space-x-1.5"><i class="fa-solid fa-file-arrow-down"></i><span>Unduh Template Excel</span></button>
                 <button type="button" onclick="closeImportRejectedModal()" class="w-full py-2.5 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-bold text-xs rounded-xl">Tutup</button>
             </div>
         </div>
     </div>
 
-    <!-- FLOATING ACTION & SCROLL TO TOP (Tampil saat geser ke bawah di HP & PC) -->
-    <div id="floating-scroll-actions" class="hidden fixed bottom-5 right-4 sm:bottom-7 sm:right-6 z-40 flex flex-col items-center gap-2.5 no-print transition-all duration-300 opacity-0 translate-y-4 pointer-events-none">
-        <button type="button" onclick="openSuratMasukModal()" title="Arsip & Surat Masuk" aria-label="Arsip & Surat Masuk" class="w-11 h-11 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white shadow-lg flex items-center justify-center border border-indigo-400/40 active:scale-95 transition-all">
-            <i class="fa-solid fa-book-open text-sm"></i>
-        </button>
-        <button type="button" id="floating-btn-add-agenda" onclick="openFormModal()" title="Tambah Agenda" aria-label="Tambah Agenda" class="w-11 h-11 rounded-2xl bg-sky-600 hover:bg-sky-700 text-white shadow-lg flex items-center justify-center border border-sky-400/40 active:scale-95 transition-all">
-            <i class="fa-solid fa-plus text-sm"></i>
-        </button>
-        <button type="button" onclick="manualSyncDatabase()" title="Sinkron" aria-label="Sinkron" class="w-11 h-11 rounded-2xl bg-amber-500 hover:bg-amber-600 text-white shadow-lg flex items-center justify-center border border-amber-300/40 active:scale-95 transition-all">
+    <!-- Floating Quick Navigation Buttons (Scroll Top & Refresh/Sync) - Khusus Tampilan HP -->
+    <div id="floating-scroll-actions" class="fixed bottom-5 right-4 z-30 flex flex-col gap-2.5 sm:hidden no-print">
+        <button type="button" onclick="manualSyncDatabase()" title="Segarkan / Sinkron Data" aria-label="Segarkan Data" class="w-11 h-11 rounded-2xl bg-amber-500 hover:bg-amber-600 active:scale-95 text-white shadow-lg shadow-amber-500/30 border border-amber-300/40 flex items-center justify-center transition-all duration-200">
             <i class="fa-solid fa-rotate text-sm"></i>
         </button>
-        <button type="button" onclick="window.scrollTo({ top: 0, behavior: 'smooth' })" title="Naik ke Atas" aria-label="Naik ke Atas" class="w-11 h-11 rounded-2xl bg-slate-900 hover:bg-slate-800 dark:bg-sky-500 dark:hover:bg-sky-400 text-white shadow-xl flex items-center justify-center border border-slate-700 dark:border-sky-300/50 active:scale-95 transition-all">
+        <button type="button" onclick="window.scrollTo({ top: 0, behavior: 'smooth' })" title="Kembali ke Atas" aria-label="Kembali ke Atas" class="w-11 h-11 rounded-2xl bg-sky-600 hover:bg-sky-700 active:scale-95 text-white shadow-lg shadow-sky-600/30 border border-sky-400/40 flex items-center justify-center transition-all duration-200">
             <i class="fa-solid fa-arrow-up text-sm"></i>
         </button>
     </div>
 
-    <script>
-        (function initFloatingScrollActions() {
-            const container = document.getElementById('floating-scroll-actions');
-            const addBtn = document.getElementById('floating-btn-add-agenda');
-            if (!container) return;
-            let hideTimer = null;
-
-            function updateFloatingVisibility() {
-                const loginScreen = document.getElementById('login-screen');
-                const isLoggedOut = loginScreen && !loginScreen.classList.contains('hidden');
-                const scrollTop = window.scrollY || document.documentElement.scrollTop || 0;
-
-                if (addBtn && typeof isCurrentUserAdmin === 'function') {
-                    addBtn.classList.toggle('hidden', !isCurrentUserAdmin());
-                }
-
-                if (!isLoggedOut && scrollTop > 180) {
-                    if (hideTimer) { clearTimeout(hideTimer); hideTimer = null; }
-                    container.classList.remove('hidden');
-                    requestAnimationFrame(() => {
-                        container.classList.remove('opacity-0', 'translate-y-4', 'pointer-events-none');
-                        container.classList.add('opacity-100', 'translate-y-0', 'pointer-events-auto');
-                    });
-                } else {
-                    container.classList.remove('opacity-100', 'translate-y-0', 'pointer-events-auto');
-                    container.classList.add('opacity-0', 'translate-y-4', 'pointer-events-none');
-                    if (hideTimer) clearTimeout(hideTimer);
-                    hideTimer = setTimeout(() => {
-                        if ((window.scrollY || document.documentElement.scrollTop || 0) <= 180) {
-                            container.classList.add('hidden');
-                        }
-                        hideTimer = null;
-                    }, 300);
-                }
-            }
-
-            window.addEventListener('scroll', updateFloatingVisibility, { passive: true });
-            window.addEventListener('resize', updateFloatingVisibility, { passive: true });
-            updateFloatingVisibility();
-        })();
-    </script>
+    <!-- Global Footer -->
+    <footer class="w-full py-4 mt-6 text-center text-[11px] font-semibold text-slate-500 dark:text-slate-400 border-t border-slate-200/80 dark:border-slate-800/80 bg-white/50 dark:bg-slate-900/50 backdrop-blur-sm">
+        &copy; 2026 @DANPE
+    </footer>
 </body>
 </html>
