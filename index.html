@@ -884,24 +884,25 @@
                 <div><label class="font-bold mb-1 block">Email Gmail Penerima</label><input type="email" id="disp-email" readonly required class="w-full p-3 bg-sky-50 border border-sky-200 rounded-xl font-bold cursor-not-allowed"></div>
                 <div class="space-y-2">
                     <label class="font-bold mb-1 block">Instruksi Pimpinan</label>
-                    <div class="bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl p-2.5 space-y-1.5 max-h-44 overflow-y-auto custom-scrollbar">
-                        <p class="text-[10px] font-bold text-slate-500 dark:text-slate-400">Klik pilihan cepat di bawah (bisa lebih dari satu) atau ketik manual:</p>
-                        <div class="grid grid-cols-1 gap-1.5" id="disp-quick-options">
-                            <button type="button" onclick="toggleQuickInstruksi(this, 'Wakili / Hadiri / Terima')" class="quick-disp-btn text-left px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-[11px] font-semibold text-slate-700 dark:text-slate-200 hover:border-amber-400 hover:bg-amber-50 dark:hover:bg-amber-950/40 flex items-center gap-2 transition-colors"><i class="fa-regular fa-square text-slate-400 flex-shrink-0"></i><span>Wakili / Hadiri / Terima</span></button>
-                            <button type="button" onclick="toggleQuickInstruksi(this, 'Untuk Ditindaklanjuti / Dipedomani / Diketahui')" class="quick-disp-btn text-left px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-[11px] font-semibold text-slate-700 dark:text-slate-200 hover:border-amber-400 hover:bg-amber-50 dark:hover:bg-amber-950/40 flex items-center gap-2 transition-colors"><i class="fa-regular fa-square text-slate-400 flex-shrink-0"></i><span>Untuk Ditindaklanjuti / Dipedomani / Diketahui</span></button>
-                            <button type="button" onclick="toggleQuickInstruksi(this, 'Pelajari / Tela\'ah / Sarannya')" class="quick-disp-btn text-left px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-[11px] font-semibold text-slate-700 dark:text-slate-200 hover:border-amber-400 hover:bg-amber-50 dark:hover:bg-amber-950/40 flex items-center gap-2 transition-colors"><i class="fa-regular fa-square text-slate-400 flex-shrink-0"></i><span>Pelajari / Tela'ah / Sarannya</span></button>
-                            <button type="button" onclick="toggleQuickInstruksi(this, 'Untuk Dikaji Sesuai Dengan Ketentuan')" class="quick-disp-btn text-left px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-[11px] font-semibold text-slate-700 dark:text-slate-200 hover:border-amber-400 hover:bg-amber-50 dark:hover:bg-amber-950/40 flex items-center gap-2 transition-colors"><i class="fa-regular fa-square text-slate-400 flex-shrink-0"></i><span>Untuk Dikaji Sesuai Dengan Ketentuan</span></button>
-                            <button type="button" onclick="toggleQuickInstruksi(this, 'ACC, Realisasikan Sesuai Dengan Ketentuan')" class="quick-disp-btn text-left px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-[11px] font-semibold text-slate-700 dark:text-slate-200 hover:border-amber-400 hover:bg-amber-50 dark:hover:bg-amber-950/40 flex items-center gap-2 transition-colors"><i class="fa-regular fa-square text-slate-400 flex-shrink-0"></i><span>ACC, Realisasikan Sesuai Dengan Ketentuan</span></button>
-                            <button type="button" onclick="toggleQuickInstruksi(this, 'Untuk Dibantu / Dipertimbangkan / Sesuai dengan Ketentuan')" class="quick-disp-btn text-left px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-[11px] font-semibold text-slate-700 dark:text-slate-200 hover:border-amber-400 hover:bg-amber-50 dark:hover:bg-amber-950/40 flex items-center gap-2 transition-colors"><i class="fa-regular fa-square text-slate-400 flex-shrink-0"></i><span>Untuk Dibantu / Dipertimbangkan / Sesuai dengan Ketentuan</span></button>
-                            <button type="button" onclick="toggleQuickInstruksi(this, 'Fasilitas / Proses Sesuai Ketentuan')" class="quick-disp-btn text-left px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-[11px] font-semibold text-slate-700 dark:text-slate-200 hover:border-amber-400 hover:bg-amber-50 dark:hover:bg-amber-950/40 flex items-center gap-2 transition-colors"><i class="fa-regular fa-square text-slate-400 flex-shrink-0"></i><span>Fasilitas / Proses Sesuai Ketentuan</span></button>
-                            <button type="button" onclick="toggleQuickInstruksi(this, 'Monitor Realisasinya / Perkembangannya')" class="quick-disp-btn text-left px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-[11px] font-semibold text-slate-700 dark:text-slate-200 hover:border-amber-400 hover:bg-amber-50 dark:hover:bg-amber-950/40 flex items-center gap-2 transition-colors"><i class="fa-regular fa-square text-slate-400 flex-shrink-0"></i><span>Monitor Realisasinya / Perkembangannya</span></button>
-                            <button type="button" onclick="toggleQuickInstruksi(this, 'Jadwalkan / Ingatkan Waktunya')" class="quick-disp-btn text-left px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-[11px] font-semibold text-slate-700 dark:text-slate-200 hover:border-amber-400 hover:bg-amber-50 dark:hover:bg-amber-950/40 flex items-center gap-2 transition-colors"><i class="fa-regular fa-square text-slate-400 flex-shrink-0"></i><span>Jadwalkan / Ingatkan Waktunya</span></button>
-                            <button type="button" onclick="toggleQuickInstruksi(this, 'Siapkan Pointers / Sambutan / Bahan Rapat')" class="quick-disp-btn text-left px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-[11px] font-semibold text-slate-700 dark:text-slate-200 hover:border-amber-400 hover:bg-amber-50 dark:hover:bg-amber-950/40 flex items-center gap-2 transition-colors"><i class="fa-regular fa-square text-slate-400 flex-shrink-0"></i><span>Siapkan Pointers / Sambutan / Bahan Rapat</span></button>
-                            <button type="button" onclick="toggleQuickInstruksi(this, 'Jawab / Koordinasi Konfirmasi Dengan YBS / Instansi Terkait')" class="quick-disp-btn text-left px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-[11px] font-semibold text-slate-700 dark:text-slate-200 hover:border-amber-400 hover:bg-amber-50 dark:hover:bg-amber-950/40 flex items-center gap-2 transition-colors"><i class="fa-regular fa-square text-slate-400 flex-shrink-0"></i><span>Jawab / Koordinasi Konfirmasi Dengan YBS / Instansi Terkait</span></button>
-                            <button type="button" onclick="toggleQuickInstruksi(this, 'Membaca / File / Referensi')" class="quick-disp-btn text-left px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-[11px] font-semibold text-slate-700 dark:text-slate-200 hover:border-amber-400 hover:bg-amber-50 dark:hover:bg-amber-950/40 flex items-center gap-2 transition-colors"><i class="fa-regular fa-square text-slate-400 flex-shrink-0"></i><span>Membaca / File / Referensi</span></button>
+                    <div class="bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl p-2.5 space-y-2 max-h-44 overflow-y-auto custom-scrollbar">
+                        <p class="text-[10px] font-bold text-slate-500 dark:text-slate-400">Klik teks instruksi di bawah (bisa lebih dari satu) atau ketik manual:</p>
+                        <div class="flex flex-wrap gap-1.5" id="disp-quick-options">
+                            <button type="button" onclick="toggleQuickInstruksi(this, 'Wakili / Hadiri / Terima')" class="quick-disp-btn px-2.5 py-1 rounded-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-[10.5px] font-semibold text-slate-700 dark:text-slate-200 hover:border-amber-400 hover:bg-amber-50 dark:hover:bg-amber-950/40 transition-colors">Wakili / Hadiri / Terima</button>
+                            <button type="button" onclick="toggleQuickInstruksi(this, 'Untuk Ditindaklanjuti / Dipedomani / Diketahui')" class="quick-disp-btn px-2.5 py-1 rounded-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-[10.5px] font-semibold text-slate-700 dark:text-slate-200 hover:border-amber-400 hover:bg-amber-50 dark:hover:bg-amber-950/40 transition-colors">Untuk Ditindaklanjuti / Dipedomani / Diketahui</button>
+                            <button type="button" onclick="toggleQuickInstruksi(this, 'Pelajari / Tela\'ah / Sarannya')" class="quick-disp-btn px-2.5 py-1 rounded-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-[10.5px] font-semibold text-slate-700 dark:text-slate-200 hover:border-amber-400 hover:bg-amber-50 dark:hover:bg-amber-950/40 transition-colors">Pelajari / Tela'ah / Sarannya</button>
+                            <button type="button" onclick="toggleQuickInstruksi(this, 'Untuk Dikaji Sesuai Dengan Ketentuan')" class="quick-disp-btn px-2.5 py-1 rounded-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-[10.5px] font-semibold text-slate-700 dark:text-slate-200 hover:border-amber-400 hover:bg-amber-50 dark:hover:bg-amber-950/40 transition-colors">Untuk Dikaji Sesuai Dengan Ketentuan</button>
+                            <button type="button" onclick="toggleQuickInstruksi(this, 'ACC, Realisasikan Sesuai Dengan Ketentuan')" class="quick-disp-btn px-2.5 py-1 rounded-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-[10.5px] font-semibold text-slate-700 dark:text-slate-200 hover:border-amber-400 hover:bg-amber-50 dark:hover:bg-amber-950/40 transition-colors">ACC, Realisasikan Sesuai Dengan Ketentuan</button>
+                            <button type="button" onclick="toggleQuickInstruksi(this, 'Untuk Dibantu / Dipertimbangkan / Sesuai dengan Ketentuan')" class="quick-disp-btn px-2.5 py-1 rounded-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-[10.5px] font-semibold text-slate-700 dark:text-slate-200 hover:border-amber-400 hover:bg-amber-50 dark:hover:bg-amber-950/40 transition-colors">Untuk Dibantu / Dipertimbangkan / Sesuai dengan Ketentuan</button>
+                            <button type="button" onclick="toggleQuickInstruksi(this, 'Fasilitas / Proses Sesuai Ketentuan')" class="quick-disp-btn px-2.5 py-1 rounded-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-[10.5px] font-semibold text-slate-700 dark:text-slate-200 hover:border-amber-400 hover:bg-amber-50 dark:hover:bg-amber-950/40 transition-colors">Fasilitas / Proses Sesuai Ketentuan</button>
+                            <button type="button" onclick="toggleQuickInstruksi(this, 'Monitor Realisasinya / Perkembangannya')" class="quick-disp-btn px-2.5 py-1 rounded-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-[10.5px] font-semibold text-slate-700 dark:text-slate-200 hover:border-amber-400 hover:bg-amber-50 dark:hover:bg-amber-950/40 transition-colors">Monitor Realisasinya / Perkembangannya</button>
+                            <button type="button" onclick="toggleQuickInstruksi(this, 'Jadwalkan / Ingatkan Waktunya')" class="quick-disp-btn px-2.5 py-1 rounded-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-[10.5px] font-semibold text-slate-700 dark:text-slate-200 hover:border-amber-400 hover:bg-amber-50 dark:hover:bg-amber-950/40 transition-colors">Jadwalkan / Ingatkan Waktunya</button>
+                            <button type="button" onclick="toggleQuickInstruksi(this, 'Siapkan Pointers / Sambutan / Bahan Rapat')" class="quick-disp-btn px-2.5 py-1 rounded-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-[10.5px] font-semibold text-slate-700 dark:text-slate-200 hover:border-amber-400 hover:bg-amber-50 dark:hover:bg-amber-950/40 transition-colors">Siapkan Pointers / Sambutan / Bahan Rapat</button>
+                            <button type="button" onclick="toggleQuickInstruksi(this, 'Jawab / Koordinasi Konfirmasi Dengan YBS / Instansi Terkait')" class="quick-disp-btn px-2.5 py-1 rounded-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-[10.5px] font-semibold text-slate-700 dark:text-slate-200 hover:border-amber-400 hover:bg-amber-50 dark:hover:bg-amber-950/40 transition-colors">Jawab / Koordinasi Konfirmasi Dengan YBS / Instansi Terkait</button>
+                            <button type="button" onclick="toggleQuickInstruksi(this, 'Membaca / File / Referensi')" class="quick-disp-btn px-2.5 py-1 rounded-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-[10.5px] font-semibold text-slate-700 dark:text-slate-200 hover:border-amber-400 hover:bg-amber-50 dark:hover:bg-amber-950/40 transition-colors">Membaca / File / Referensi</button>
                         </div>
                     </div>
-                    <textarea id="disp-catatan" rows="2" required placeholder="Tindak lanjuti..." class="w-full p-3 bg-white border border-slate-200 rounded-xl"></textarea>
+                    <div id="disp-selected-chips" class="hidden flex flex-wrap gap-1.5 pt-1"></div>
+                    <textarea id="disp-catatan" rows="2" required oninput="renderSelectedInstruksiChips()" placeholder="Tindak lanjuti..." class="w-full p-3 bg-white border border-slate-200 rounded-xl"></textarea>
                 </div>
                 <div class="pt-2 flex space-x-2">
                     <button type="button" onclick="closeDisposisiModal()" class="flex-1 py-3 bg-slate-100 font-bold rounded-xl">Batal</button>
@@ -2871,9 +2872,7 @@
         function resetQuickInstruksiButtons() {
             document.querySelectorAll('.quick-disp-btn').forEach(btn => {
                 btn.dataset.selected = 'false';
-                btn.classList.remove('border-amber-500', 'bg-amber-100', 'dark:bg-amber-900/40');
-                const icon = btn.querySelector('i');
-                if (icon) icon.className = 'fa-regular fa-square text-slate-400 flex-shrink-0';
+                btn.classList.remove('border-amber-500', 'bg-amber-100', 'text-amber-900', 'dark:bg-amber-900/40', 'dark:text-amber-200');
             });
             const chips = document.getElementById('disp-selected-chips');
             if (chips) { chips.innerHTML = ''; chips.classList.add('hidden'); }
@@ -2924,12 +2923,10 @@
             textarea.value = parts.join('\n');
 
             document.querySelectorAll('.quick-disp-btn').forEach(btn => {
-                const spanText = btn.querySelector('span') ? btn.querySelector('span').textContent.trim() : '';
-                if (spanText === text) {
+                const btnText = btn.textContent.replace(/^#/, '').trim();
+                if (btnText === text) {
                     btn.dataset.selected = 'false';
-                    btn.classList.remove('border-amber-500', 'bg-amber-100', 'dark:bg-amber-900/40');
-                    const icon = btn.querySelector('i');
-                    if (icon) icon.className = 'fa-regular fa-square text-slate-400 flex-shrink-0';
+                    btn.classList.remove('border-amber-500', 'bg-amber-100', 'text-amber-900', 'dark:bg-amber-900/40', 'dark:text-amber-200');
                 }
             });
             renderSelectedInstruksiChips();
@@ -2939,7 +2936,6 @@
             const textarea = document.getElementById('disp-catatan');
             if (!textarea) return;
             const isSelected = btn.dataset.selected === 'true';
-            const icon = btn.querySelector('i');
 
             let parts = textarea.value
                 .split('\n')
@@ -2948,13 +2944,11 @@
 
             if (isSelected) {
                 btn.dataset.selected = 'false';
-                btn.classList.remove('border-amber-500', 'bg-amber-100', 'dark:bg-amber-900/40');
-                if (icon) icon.className = 'fa-regular fa-square text-slate-400 flex-shrink-0';
+                btn.classList.remove('border-amber-500', 'bg-amber-100', 'text-amber-900', 'dark:bg-amber-900/40', 'dark:text-amber-200');
                 parts = parts.filter(p => p !== text);
             } else {
                 btn.dataset.selected = 'true';
-                btn.classList.add('border-amber-500', 'bg-amber-100', 'dark:bg-amber-900/40');
-                if (icon) icon.className = 'fa-solid fa-square-check text-amber-600 flex-shrink-0';
+                btn.classList.add('border-amber-500', 'bg-amber-100', 'text-amber-900', 'dark:bg-amber-900/40', 'dark:text-amber-200');
                 if (!parts.includes(text)) parts.push(text);
             }
             textarea.value = parts.join('\n');
@@ -2997,8 +2991,8 @@
                 return;
             }
             const div = document.createElement('div');
-            div.className = 'flex items-center space-x-2';
-            div.innerHTML = `<select onchange="refreshDisposisiLanjutanOptions()" class="flex-1 p-2.5 bg-amber-50 border border-amber-200 rounded-xl font-bold text-xs disp-lanjutan-select">${availableUsers.map(u => `<option value="${u.fullname}|${u.email}">${u.fullname} - ${u.jabatan}</option>`).join('')}</select><button type="button" onclick="this.parentElement.remove(); refreshDisposisiLanjutanOptions();" class="px-3 py-2 bg-rose-100 text-rose-700 rounded-xl"><i class="fa-solid fa-trash"></i></button>`;
+            div.className = 'flex items-center space-x-2 w-full';
+            div.innerHTML = `<select onchange="refreshDisposisiLanjutanOptions()" class="flex-1 min-w-0 p-2.5 bg-amber-50 border border-amber-200 rounded-xl font-bold text-xs truncate disp-lanjutan-select">${availableUsers.map(u => `<option value="${u.fullname}|${u.email}">${u.fullname} - ${u.jabatan}</option>`).join('')}</select><button type="button" onclick="this.parentElement.remove(); refreshDisposisiLanjutanOptions();" class="flex-shrink-0 w-9 h-9 bg-rose-100 hover:bg-rose-200 text-rose-700 rounded-xl flex items-center justify-center transition-colors"><i class="fa-solid fa-trash text-xs"></i></button>`;
             container.appendChild(div);
             refreshDisposisiLanjutanOptions();
         }
