@@ -36,6 +36,21 @@
             background-size: cover;
             background-position: center;
             background-repeat: no-repeat;
+            background-attachment: fixed;
+        }
+        /* Penyesuaian posisi & proporsi kartu login agar seimbang di HP & PC */
+        #login-screen > div {
+            justify-content: center;
+            gap: 1.25rem;
+        }
+        @media (min-width: 1024px) {
+            #login-screen > div {
+                max-width: 440px;
+                gap: 1.5rem;
+                min-height: auto;
+                padding-top: 2rem;
+                padding-bottom: 2rem;
+            }
         }
         @media print {
             header, #role-status-bar, .no-print, nav, button { display: none !important; }
@@ -116,6 +131,19 @@
                 background-position: center top;
                 background-attachment: scroll;
                 min-height: 100dvh;
+            }
+            #login-screen {
+                align-items: center;
+                padding: 1rem 0.75rem;
+            }
+            #login-screen > div {
+                width: 100%;
+                max-width: 360px;
+                min-height: auto;
+                justify-content: center;
+                gap: 1rem;
+                padding-top: 1rem;
+                padding-bottom: 1rem;
             }
             .mobile-icon-bar {
                 width: 100%;
@@ -208,8 +236,8 @@
                         <div class="relative">
                             <i class="fa-solid fa-lock absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
                             <input type="password" id="login-password" required placeholder="Masukkan Password" autocomplete="current-password" class="w-full pl-9 pr-10 py-2.5 sm:py-3 bg-white border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-sky-400 font-semibold text-slate-800 placeholder-slate-400 shadow-inner transition-all">
-                            <button type="button" onclick="togglePasswordVisibility()" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1 transition-colors">
-                                <i id="passwordEyeIcon" class="fa-regular fa-eye pointer-events-none text-xs"></i>
+                            <button type="button" onclick="togglePasswordVisibility()" title="Tampilkan/Sembunyikan Password" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 transition-colors">
+                                <i class="fa-solid fa-eye text-xs"></i>
                             </button>
                         </div>
                     </div>
@@ -2847,6 +2875,90 @@
                 const icon = btn.querySelector('i');
                 if (icon) icon.className = 'fa-regular fa-square text-slate-400 flex-shrink-0';
             });
+            const chips = document.getElementById('disp-selected-chips');
+            if (chips) { chips.innerHTML = ''; chips.classList.add('hidden'); }
+        }
+
+        function renderSelectedInstruksiChips() {
+            const textarea = document.getElementById('disp-catatan');
+            const chipsBox = document.getElementById('disp-selected-chips');
+            if (!textarea || !chipsBox) return;
+
+            const parts = textarea.value
+                .split('\n')
+                .map(s => s.trim())
+                .filter(Boolean);
+
+            if (parts.length === 0) {
+                chipsBox.innerHTML = '';
+                chipsBox.classList.add('hidden');
+                return;
+            }
+
+            chipsBox.classList.remove('hidden');
+            chipsBox.innerHTML = '';
+            parts.forEach((txt) => {
+                const chip = document.createElement('span');
+                chip.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-100 dark:bg-amber-950/60 text-amber-900 dark:text-amber-200 border border-amber-300 dark:border-amber-700 text-[11px] font-bold';
+                const label = document.createElement('span');
+                label.textContent = txt;
+                const removeBtn = document.createElement('button');
+                removeBtn.type = 'button';
+                removeBtn.title = 'Batalkan instruksi';
+                removeBtn.className = 'w-4 h-4 rounded-full bg-amber-200/80 hover:bg-rose-500 hover:text-white text-amber-900 flex items-center justify-center text-[10px] font-black transition-colors flex-shrink-0';
+                removeBtn.textContent = '×';
+                removeBtn.onclick = () => removeQuickInstruksi(txt);
+                chip.appendChild(label);
+                chip.appendChild(removeBtn);
+                chipsBox.appendChild(chip);
+            });
+        }
+
+        function removeQuickInstruksi(text) {
+            const textarea = document.getElementById('disp-catatan');
+            if (!textarea) return;
+            const parts = textarea.value
+                .split('\n')
+                .map(s => s.trim())
+                .filter(p => p && p !== text);
+            textarea.value = parts.join('\n');
+
+            document.querySelectorAll('.quick-disp-btn').forEach(btn => {
+                const spanText = btn.querySelector('span') ? btn.querySelector('span').textContent.trim() : '';
+                if (spanText === text) {
+                    btn.dataset.selected = 'false';
+                    btn.classList.remove('border-amber-500', 'bg-amber-100', 'dark:bg-amber-900/40');
+                    const icon = btn.querySelector('i');
+                    if (icon) icon.className = 'fa-regular fa-square text-slate-400 flex-shrink-0';
+                }
+            });
+            renderSelectedInstruksiChips();
+        }
+
+        function toggleQuickInstruksi(btn, text) {
+            const textarea = document.getElementById('disp-catatan');
+            if (!textarea) return;
+            const isSelected = btn.dataset.selected === 'true';
+            const icon = btn.querySelector('i');
+
+            let parts = textarea.value
+                .split('\n')
+                .map(s => s.trim())
+                .filter(Boolean);
+
+            if (isSelected) {
+                btn.dataset.selected = 'false';
+                btn.classList.remove('border-amber-500', 'bg-amber-100', 'dark:bg-amber-900/40');
+                if (icon) icon.className = 'fa-regular fa-square text-slate-400 flex-shrink-0';
+                parts = parts.filter(p => p !== text);
+            } else {
+                btn.dataset.selected = 'true';
+                btn.classList.add('border-amber-500', 'bg-amber-100', 'dark:bg-amber-900/40');
+                if (icon) icon.className = 'fa-solid fa-square-check text-amber-600 flex-shrink-0';
+                if (!parts.includes(text)) parts.push(text);
+            }
+            textarea.value = parts.join('\n');
+            renderSelectedInstruksiChips();
         }
 
         function toggleQuickInstruksi(btn, text) {
